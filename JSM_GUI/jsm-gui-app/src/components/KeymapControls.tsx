@@ -35,8 +35,10 @@ import { TouchpadSettingsSection } from './keymap/TouchpadSettingsSection'
 import { TouchpadGridSection } from './keymap/TouchpadGridSection'
 import { ButtonBindingsCard } from './keymap/ButtonBindingsCard'
 import { TriggerControlsSection } from './keymap/TriggerControlsSection'
+import { t } from '../i18n'
 import stickStyles from './Sticks.module.css'
 import keymapStyles from './Keymap.module.css'
+import { NumberField } from './NumberField'
 
 type KeymapControlsProps = {
   configText: string
@@ -156,62 +158,57 @@ const StickAimSettings = ({ values, handlers, disabled }: StickAimSettingsProps)
   const powerValue = values.power ?? ''
   const accelRateValue = values.accelerationRate ?? ''
   const accelCapValue = values.accelerationCap ?? ''
-  const formatDefault = (value: string) => `Default (${value})`
+  const formatDefault = (value: string) => t('Default ({value})', { value })
   return (
     <div className={stickStyles.stickAimSettings} data-capture-ignore="true">
-      <small>Applies to STICK_SENS / POWER / ACCEL settings when Aim mode is active.</small>
+      <small>{t('Applies to STICK_SENS / POWER / ACCEL settings when Aim mode is active.')}</small>
       <div className={stickStyles.stickAimGrid}>
         <label>
-          Stick sensitivity (horizontal)
-          <input
-            type="number"
+          {t('Stick sensitivity (horizontal)')}
+          <NumberField
             step="1"
             value={sensXValue}
-            onChange={(event) => handlers.onSensXChange(event.target.value)}
+            onChange={(value) => handlers.onSensXChange(value)}
             placeholder={formatDefault(STICK_AIM_DEFAULTS.sens)}
             disabled={disabled}
           />
         </label>
         <label>
-          Stick sensitivity (vertical)
-          <input
-            type="number"
+          {t('Stick sensitivity (vertical)')}
+          <NumberField
             step="1"
             value={sensYValue}
-            onChange={(event) => handlers.onSensYChange(event.target.value)}
+            onChange={(value) => handlers.onSensYChange(value)}
             placeholder={formatDefault(STICK_AIM_DEFAULTS.sens)}
             disabled={disabled}
           />
         </label>
         <label>
-          Stick power
-          <input
-            type="number"
+          {t('Stick power')}
+          <NumberField
             step="0.1"
             value={powerValue}
-            onChange={(event) => handlers.onPowerChange(event.target.value)}
+            onChange={(value) => handlers.onPowerChange(value)}
             placeholder={formatDefault(STICK_AIM_DEFAULTS.power)}
             disabled={disabled}
           />
         </label>
         <label>
-          Acceleration rate
-          <input
-            type="number"
+          {t('Acceleration rate')}
+          <NumberField
             step="0.1"
             value={accelRateValue}
-            onChange={(event) => handlers.onAccelerationRateChange(event.target.value)}
+            onChange={(value) => handlers.onAccelerationRateChange(value)}
             placeholder={formatDefault(STICK_AIM_DEFAULTS.accelerationRate)}
             disabled={disabled}
           />
         </label>
         <label>
-          Acceleration cap
-          <input
-            type="number"
+          {t('Acceleration cap')}
+          <NumberField
             step="0.1"
             value={accelCapValue}
-            onChange={(event) => handlers.onAccelerationCapChange(event.target.value)}
+            onChange={(value) => handlers.onAccelerationCapChange(value)}
             placeholder={formatDefault(STICK_AIM_DEFAULTS.accelerationCap)}
             disabled={disabled}
           />
@@ -229,55 +226,52 @@ type StickFlickSettingsProps = {
 
 const StickFlickSettings = ({ values, handlers, disabled }: StickFlickSettingsProps) => {
   const snapMode = values.snapMode || ''
-  const formatDefault = (value: string) => `Default (${value})`
+  const formatDefault = (value: string) => t('Default ({value})', { value })
   return (
     <div className="stick-flick-settings" data-capture-ignore="true">
-      <small>Flick stick timing and snapping controls.</small>
+      <small>{t('Flick stick timing and snapping controls.')}</small>
       <div className={stickStyles.stickAimGrid}>
         <label>
-          Flick time (seconds)
-          <input
-            type="number"
+          {t('Flick time (seconds)')}
+          <NumberField
             step="0.01"
             value={values.flickTime}
-            onChange={(event) => handlers.onFlickTimeChange(event.target.value)}
+            onChange={(value) => handlers.onFlickTimeChange(value)}
             placeholder={formatDefault('0.1')}
             disabled={disabled}
           />
         </label>
         <label>
-          Flick time exponent
-          <input
-            type="number"
+          {t('Flick time exponent')}
+          <NumberField
             step="0.1"
             value={values.flickTimeExponent}
-            onChange={(event) => handlers.onFlickTimeExponentChange(event.target.value)}
+            onChange={(value) => handlers.onFlickTimeExponentChange(value)}
             placeholder={formatDefault('0.0')}
             disabled={disabled}
           />
         </label>
         <label>
-          Snap mode
+          {t('Snap mode')}
           <select
             className="app-select"
             value={snapMode}
             onChange={(event) => handlers.onSnapModeChange(event.target.value)}
             disabled={disabled}
           >
-            <option value="">Default (NONE)</option>
-            <option value="4">Snap to 4 directions</option>
-            <option value="8">Snap to 8 directions</option>
+            <option value="">{t('Default (NONE)')}</option>
+            <option value="4">{t('Snap to 4 directions')}</option>
+            <option value="8">{t('Snap to 8 directions')}</option>
           </select>
         </label>
         <label>
-          Snap strength
-          <input
-            type="number"
+          {t('Snap strength')}
+          <NumberField
             step="0.05"
             min="0"
             max="1"
             value={values.snapStrength}
-            onChange={(event) => handlers.onSnapStrengthChange(event.target.value)}
+            onChange={(value) => handlers.onSnapStrengthChange(value)}
             placeholder={formatDefault('1.0')}
             disabled={disabled}
           />
@@ -292,14 +286,13 @@ const StickFlickSettings = ({ values, handlers, disabled }: StickFlickSettingsPr
           />
         </label>
         <label>
-          Forward deadzone angle
-          <input
-            type="number"
+          {t('Forward deadzone angle')}
+          <NumberField
             step="1"
             min="0"
             max="180"
             value={values.deadzoneAngle}
-            onChange={(event) => handlers.onDeadzoneAngleChange(event.target.value)}
+            onChange={(value) => handlers.onDeadzoneAngleChange(value)}
             placeholder={formatDefault('0°')}
             disabled={disabled}
           />
@@ -428,7 +421,7 @@ export function KeymapControls({
       const colIndex = index % clampedGridCols
       return {
         command: `T${index + 1}`,
-        description: `Row ${rowIndex + 1}, Col ${colIndex + 1}`,
+        description: t('Row {row}, Col {col}', { row: rowIndex + 1, col: colIndex + 1 }),
         playstation: `T${index + 1}`,
         xbox: `T${index + 1}`,
       }
@@ -535,7 +528,7 @@ export function KeymapControls({
     )
   }
 
-  const resolvedLockMessage = lockMessage ?? 'Calibrating — place controller on a flat surface'
+  const resolvedLockMessage = lockMessage ?? t('Calibrating — place controller on a flat surface')
   const actionsProps = {
     hasPendingChanges,
     statusMessage,
@@ -555,17 +548,16 @@ export function KeymapControls({
     if (mode === 'MOUSE_AREA' && mouseRingRadius !== undefined && onMouseRingRadiusChange) {
       return (
         <div className={stickStyles.stickFlickSettings} data-capture-ignore="true">
-          <small>Mouse area radius (pixels from center).</small>
+          <small>{t('Mouse area radius (pixels from center).')}</small>
           <div className={stickStyles.stickAimGrid}>
             <label>
-              Mouse area radius
-              <input
-                type="number"
+              {t('Mouse area radius')}
+              <NumberField
                 min="0"
                 step="10"
                 value={mouseRingRadius}
-                onChange={(event) => onMouseRingRadiusChange(event.target.value)}
-                placeholder="Enter radius"
+                onChange={(value) => onMouseRingRadiusChange(value)}
+                placeholder={t('Enter radius')}
                 disabled={isCalibrating}
               />
             </label>
@@ -576,17 +568,16 @@ export function KeymapControls({
     if (mode === 'SCROLL_WHEEL' && scrollSens !== undefined && onScrollSensChange) {
       return (
         <div className={stickStyles.stickFlickSettings} data-capture-ignore="true">
-          <small>Scroll wheel sensitivity (degrees per pulse). Higher values require larger rotations.</small>
+          <small>{t('Scroll wheel sensitivity (degrees per pulse). Higher values require larger rotations.')}</small>
           <div className={stickStyles.stickAimGrid}>
             <label>
-              Scroll sensitivity
-              <input
-                type="number"
+              {t('Scroll sensitivity')}
+              <NumberField
                 min="0"
                 step="1"
                 value={scrollSens}
-                onChange={(event) => onScrollSensChange(event.target.value)}
-                placeholder="Enter degrees"
+                onChange={(value) => onScrollSensChange(value)}
+                placeholder={t('Enter degrees')}
                 disabled={isCalibrating}
               />
             </label>
@@ -606,7 +597,7 @@ export function KeymapControls({
     <Card className="control-panel" lockable locked={isCalibrating} lockMessage={resolvedLockMessage}>
       <div className={keymapStyles.keymapCardHeader}>
         <h2>
-          {view === 'touchpad' ? 'Touchpad Controls' : view === 'sticks' ? 'Stick Bindings' : 'Keymap Controls'}
+          {view === 'touchpad' ? t('Touchpad Controls') : view === 'sticks' ? t('Stick Bindings') : t('Keymap Controls')}
         </h2>
       </div>
 
@@ -638,8 +629,8 @@ export function KeymapControls({
             shouldRender: isVisible('face'),
             node: (
               <ButtonGridSection
-                title="Face Buttons"
-                description="Tap / Hold / Double / Chorded / Simultaneous bindings available via Add Extra Binding."
+                title={t('Face Buttons')}
+                description={t('Tap / Hold / Double / Chorded / Simultaneous bindings available via Add Extra Binding.')}
                 buttons={FACE_BUTTONS}
                 renderButton={renderButtonCard}
                 {...actionsProps}
@@ -651,8 +642,8 @@ export function KeymapControls({
             shouldRender: isVisible('dpad'),
             node: (
               <ButtonGridSection
-                title="D-pad"
-                description="Directional pad bindings with the same extra slots and special actions."
+                title={t('D-pad')}
+                description={t('Directional pad bindings with the same extra slots and special actions.')}
                 buttons={DPAD_BUTTONS}
                 renderButton={renderButtonCard}
                 {...actionsProps}
@@ -664,13 +655,13 @@ export function KeymapControls({
             shouldRender: isVisible('bumpers'),
             node: (
               <ButtonGridSection
-                title="Bumpers"
-                description="L1/R1 and mini shoulder button bindings."
+                title={t('Bumpers')}
+                description={t('L1/R1 and mini shoulder button bindings.')}
                 buttons={[...BUMPER_BUTTONS, ...MINI_BUTTONS]}
                 renderButton={renderButtonCard}
                 extraContent={
                   <small className={keymapStyles.paddleNote}>
-                    LMINI / RMINI are mini shoulder buttons on supported controllers (e.g. L5/R5 on Razer Wolverine, L4/R4 on Xbox Elite).
+                    {t('LMINI / RMINI are mini shoulder buttons on supported controllers (e.g. L5/R5 on Razer Wolverine, L4/R4 on Xbox Elite).')}
                   </small>
                 }
                 {...actionsProps}
@@ -699,21 +690,21 @@ export function KeymapControls({
               const modeOptions = ['NO_FULL', 'NO_SKIP', 'NO_SKIP_EXCLUSIVE', 'MUST_SKIP', 'MAY_SKIP', 'MUST_SKIP_R', 'MAY_SKIP_R']
               return (
                 <>
-                  <KeymapSection title="Triggers" description="Soft/full pulls for L2/R2.">
+                  <KeymapSection title={t('Triggers')} description={t('Soft/full pulls for L2/R2.')}>
                     <div className={keymapStyles.keymapGrid}>
                       {TRIGGER_BUTTONS.filter(b => b.command === 'ZL').map(b => <div key={b.command}>{renderButtonCard(b)}</div>)}
                       <div className={keymapStyles.globalControlRow} data-capture-ignore="true">
-                        <span className={keymapStyles.globalControlTitle}>L2 full pull mode</span>
+                        <span className={keymapStyles.globalControlTitle}>{t('L2 full pull mode')}</span>
                         <select className="app-select" value={zlModeValue || 'NO_FULL'} onChange={e => onZlModeChange(e.target.value)} disabled={actionsProps.applyDisabled}>
-                          {modeOptions.map(m => <option key={m} value={m}>{m}{m === 'NO_FULL' ? ' (default)' : ''}</option>)}
+                          {modeOptions.map(m => <option key={m} value={m}>{m}{m === 'NO_FULL' ? ` (${t('default')})` : ''}</option>)}
                         </select>
                       </div>
                       {zlActive && TRIGGER_BUTTONS.filter(b => b.command === 'ZLF').map(b => <div key={b.command}>{renderButtonCard(b)}</div>)}
                       {TRIGGER_BUTTONS.filter(b => b.command === 'ZR').map(b => <div key={b.command}>{renderButtonCard(b)}</div>)}
                       <div className={keymapStyles.globalControlRow} data-capture-ignore="true">
-                        <span className={keymapStyles.globalControlTitle}>R2 full pull mode</span>
+                        <span className={keymapStyles.globalControlTitle}>{t('R2 full pull mode')}</span>
                         <select className="app-select" value={zrModeValue || 'NO_FULL'} onChange={e => onZrModeChange(e.target.value)} disabled={actionsProps.applyDisabled}>
-                          {modeOptions.map(m => <option key={m} value={m}>{m}{m === 'NO_FULL' ? ' (default)' : ''}</option>)}
+                          {modeOptions.map(m => <option key={m} value={m}>{m}{m === 'NO_FULL' ? ` (${t('default')})` : ''}</option>)}
                         </select>
                       </div>
                       {zrActive && TRIGGER_BUTTONS.filter(b => b.command === 'ZRF').map(b => <div key={b.command}>{renderButtonCard(b)}</div>)}
@@ -729,8 +720,8 @@ export function KeymapControls({
             shouldRender: isVisible('center'),
             node: (
               <ButtonGridSection
-                title="Center buttons"
-                description="Options, Share, and Mic bindings."
+                title={t('Center buttons')}
+                description={t('Options, Share, and Mic bindings.')}
                 buttons={CENTER_BUTTONS}
                 renderButton={renderButtonCard}
                 {...actionsProps}
@@ -742,13 +733,15 @@ export function KeymapControls({
             shouldRender: isVisible('paddles'),
             node: (
               <ButtonGridSection
-                title="Paddles"
-                description="Back paddle and SL/SR button bindings."
+                title={t('Paddles')}
+                description={t('Back paddle and SL/SR button bindings.')}
                 buttons={PADDLE_BUTTONS}
                 renderButton={renderButtonCard}
                 extraContent={
                   <small className={keymapStyles.paddleNote}>
-                    Back paddle mappings vary by controller. Most controllers use <strong>LSL</strong> and <strong>RSR</strong> for primary paddles. Joy-Con, Xbox Elite, and some third-party controllers support all four.
+                    {t('Back paddle mappings vary by controller. Most controllers use')} <strong>LSL</strong>{' '}
+                    {t('and')} <strong>RSR</strong>{' '}
+                    {t('for primary paddles. Joy-Con, Xbox Elite, and some third-party controllers support all four.')}
                   </small>
                 }
                 {...actionsProps}
@@ -760,13 +753,13 @@ export function KeymapControls({
             shouldRender: isVisible('extra'),
             node: (
               <ButtonGridSection
-                title="Extra buttons"
-                description="Controller-specific extra buttons. Which MISC slot maps to which button depends on the controller."
+                title={t('Extra buttons')}
+                description={t('Controller-specific extra buttons. Which MISC slot maps to which button depends on the controller.')}
                 buttons={MISC_BUTTONS}
                 renderButton={renderButtonCard}
                 extraContent={
                   <small className={keymapStyles.paddleNote}>
-                    Examples: MISC1 = Steam Deck QAM ("..."), Nunchuk C, Joy-Con SR. MISC2 = Nunchuk Z, Joy-Con SL. Mapping varies by controller and firmware.
+                    {t('Examples: MISC1 = Steam Deck QAM ("..."), Nunchuk C, Joy-Con SR. MISC2 = Nunchuk Z, Joy-Con SL. Mapping varies by controller and firmware.')}
                   </small>
                 }
                 {...actionsProps}
@@ -780,10 +773,10 @@ export function KeymapControls({
           {stickToggleVisible && (
             <div className={`mode-toggle ${stickStyles.stickSubtabs}`}>
               <button className={`pill-tab ${currentStickView === 'bindings' ? 'active' : ''}`} onClick={() => setStickView('bindings')}>
-                Bindings
+                {t('Bindings')}
               </button>
               <button className={`pill-tab ${currentStickView === 'modes' ? 'active' : ''}`} onClick={() => setStickView('modes')}>
-                Modes & Settings
+                {t('Modes & Settings')}
               </button>
             </div>
           )}
@@ -794,8 +787,8 @@ export function KeymapControls({
                 shouldRender: true,
                 node: (
                   <ButtonGridSection
-                    title="Left stick"
-                    description="Bind directions, ring, or stick click with the same extra slots available elsewhere."
+                    title={t('Left stick')}
+                    description={t('Bind directions, ring, or stick click with the same extra slots available elsewhere.')}
                     buttons={LEFT_STICK_BUTTONS}
                     renderButton={renderButtonCard}
                     {...actionsProps}
@@ -807,8 +800,8 @@ export function KeymapControls({
                 shouldRender: true,
                 node: (
                   <ButtonGridSection
-                    title="Right stick"
-                    description="Configure the right stick directions, ring binding, or stick click."
+                    title={t('Right stick')}
+                    description={t('Configure the right stick directions, ring binding, or stick click.')}
                     buttons={RIGHT_STICK_BUTTONS}
                     renderButton={renderButtonCard}
                     {...actionsProps}
@@ -843,8 +836,8 @@ export function KeymapControls({
               shouldRender: isVisible('touch-bind'),
               node: (
                 <ButtonGridSection
-                  title="Touch and click buttons"
-                  description="Bindings for touch contact and pad click."
+                  title={t('Touch and click buttons')}
+                  description={t('Bindings for touch contact and pad click.')}
                   buttons={TOUCH_BUTTONS}
                   renderButton={renderButtonCard}
                   {...actionsProps}

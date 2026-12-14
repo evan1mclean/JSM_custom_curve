@@ -1,4 +1,5 @@
 import { isValidElement, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { t } from '../i18n'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import { Card } from './Card'
 import styles from './HelpDocsPage.module.css'
@@ -365,14 +366,14 @@ export function HelpDocsPage() {
     <Card className={`control-panel ${styles.helpCard}`}>
       <div ref={searchBarRef} className={styles.searchBar} style={stickyTopOffset > 0 ? { top: `${stickyTopOffset}px` } : undefined}>
         <div className={styles.headerRow}>
-          <h2>JSM Documentation</h2>
+          <h2>{t('JSM Documentation')}</h2>
         </div>
         <label className={styles.searchField}>
-          <span>Search documentation</span>
+          <span>{t('Search documentation')}</span>
           <input
             ref={searchInputRef}
             type="text"
-            placeholder="Search commands, settings, topics…"
+            placeholder={t('Search commands, settings, topics…')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
@@ -392,9 +393,11 @@ export function HelpDocsPage() {
           <div className={styles.findStatus}>
             {normalizedQuery
               ? matchCount > 0
-                ? `${activeMatchIndex + 1} of ${matchCount} match${matchCount === 1 ? '' : 'es'}`
-                : 'No matches'
-              : 'Type to find in documentation'}
+                ? matchCount === 1
+                  ? t('{index} of {count} match', { index: activeMatchIndex + 1, count: matchCount })
+                  : t('{index} of {count} matches', { index: activeMatchIndex + 1, count: matchCount })
+                : t('No matches')
+              : t('Type to find in documentation')}
           </div>
           <div className={styles.findButtons}>
             <button
@@ -406,7 +409,7 @@ export function HelpDocsPage() {
               }}
               disabled={!search}
             >
-              Clear
+              {t('Clear')}
             </button>
             <button
               type="button"
@@ -414,7 +417,7 @@ export function HelpDocsPage() {
               onClick={() => goToRelativeMatch(-1)}
               disabled={!normalizedQuery || matchCount === 0}
             >
-              Previous
+              {t('Previous')}
             </button>
             <button
               type="button"
@@ -422,10 +425,10 @@ export function HelpDocsPage() {
               onClick={() => goToRelativeMatch(1)}
               disabled={!normalizedQuery || matchCount === 0}
             >
-              Next
+              {t('Next')}
             </button>
             <button type="button" className={styles.findNavButton} onClick={scrollToTop}>
-              Top
+              {t('Top')}
             </button>
           </div>
         </div>

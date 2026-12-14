@@ -2,6 +2,7 @@ import { SensitivityValues } from '../utils/keymap'
 import { SensitivityGraph } from './SensitivityGraph'
 import graphStyles from './Graph.module.css'
 import { TelemetrySample } from '../hooks/useTelemetry'
+import { t } from '../i18n'
 
 type CurvePreviewProps = {
   sensitivity: SensitivityValues
@@ -21,8 +22,8 @@ export function CurvePreview({ sensitivity, sample, hasPendingChanges, telemetry
   return (
     <div className={graphStyles.graphPanel}>
       <div className={graphStyles.graphLegend}>
-        <span><span className={`${graphStyles.legendDot} ${graphStyles.legendDotSensitivity}`} /> Sensitivity</span>
-        <span><span className={`${graphStyles.legendDot} ${graphStyles.legendDotVelocity}`} /> Normalized output velocity</span>
+        <span><span className={`${graphStyles.legendDot} ${graphStyles.legendDotSensitivity}`} /> {t('Sensitivity')}</span>
+        <span><span className={`${graphStyles.legendDot} ${graphStyles.legendDotVelocity}`} /> {t('Normalized output velocity')}</span>
       </div>
       <SensitivityGraph
         minThreshold={sensitivity.minThreshold}
@@ -44,8 +45,8 @@ export function CurvePreview({ sensitivity, sample, hasPendingChanges, telemetry
         disableLiveDot={hasPendingChanges}
       />
       <div className={graphStyles.graphLiveReadout}>
-        <span>Gyro Speed: <strong>{telemetry.omega}°/s</strong></span>
-        <span>Active Sens: <strong>{telemetry.sensX}/{telemetry.sensY}</strong></span>
+        <span>{t('Gyro Speed')}: <strong>{telemetry.omega}°/s</strong></span>
+        <span>{t('Active Sens')}: <strong>{telemetry.sensX}/{telemetry.sensY}</strong></span>
       </div>
     </div>
   )

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { SectionActions } from './SectionActions'
+import { t } from '../i18n'
 import rwcGuideImage from '../assets/docs/mouse-sensitivity_guide.png'
+import { NumberField } from './NumberField'
 
 const MOUSE_SENSITIVITY_URL = 'https://www.mouse-sensitivity.com'
 
@@ -49,59 +51,68 @@ export function RwcGuideModal({ isOpen, inGameSens, onClose, onApplyRwc }: RwcGu
     <div className="modal-overlay">
       <div className="modal-card">
         <div className="modal-header">
-          <h3>Easy real world calibration method</h3>
-          <button className="secondary-btn" onClick={handleCancel}>Close</button>
+          <h3>{t('Easy real world calibration method')}</h3>
+          <button className="secondary-btn" onClick={handleCancel}>{t('Close')}</button>
         </div>
         <p className="modal-description">
-          The easiest way to get your Real World Calibration value is via{' '}
+          {t('The easiest way to get your Real World Calibration value is via')}{' '}
           <a href={MOUSE_SENSITIVITY_URL} onClick={handleLinkClick}>
             mouse-sensitivity.com
-          </a>. Follow these steps:
+          </a>
+          . {t('Follow these steps:')}
         </p>
         <ol className="modal-description">
-          <li>Open the site and set the <strong>Units</strong> dropdown to <strong>Counts</strong>.</li>
-          <li>Select your game from the game list.</li>
-          <li>Enter values for Sensitivity and DPI — any values work, but remember what you entered.</li>
-          <li>Take note of the <strong>Counts</strong> value the site displays.</li>
           <li>
-            Enter that sensitivity and counts value in the fields below — your RWC will be computed automatically using:<br />
+            {t('Open the site and set the')} <strong>{t('Units')}</strong> {t('dropdown to')}{' '}
+            <strong>{t('Counts')}</strong>.
+          </li>
+          <li>{t('Select your game from the game list.')}</li>
+          <li>
+            {t('Enter values for Sensitivity and DPI — any values work, but remember what you entered.')}
+          </li>
+          <li>
+            {t('Take note of the')} <strong>{t('Counts')}</strong> {t('value the site displays.')}
+          </li>
+          <li>
+            {t(
+              'Enter that sensitivity and counts value in the fields below — your RWC will be computed automatically using:'
+            )}
+            <br />
             <code>RWC = sensitivity / (360 / counts)</code>
           </li>
         </ol>
         <img
           src={rwcGuideImage}
-          alt="mouse-sensitivity.com guide screenshot"
+          alt={t('mouse-sensitivity.com guide screenshot')}
           style={{ width: '100%', borderRadius: 6, marginTop: 8, marginBottom: 8 }}
         />
         <div className="flex-inputs">
           <label>
-            In-Game Sensitivity
-            <input
-              type="number"
+            {t('In-Game Sensitivity')}
+            <NumberField
               step="0.1"
               min="0"
-              placeholder={inGameSens || 'e.g. 1'}
+              placeholder={inGameSens || t('e.g. 1')}
               value={sens}
-              onChange={(e) => setSens(e.target.value)}
+              onChange={(value) => setSens(value)}
             />
           </label>
           <label>
-            Counts (from mouse-sensitivity.com)
-            <input
-              type="number"
+            {t('Counts (from mouse-sensitivity.com)')}
+            <NumberField
               step="1"
               min="1"
-              placeholder="e.g. 14400"
+              placeholder={t('e.g. 14400')}
               value={counts}
-              onChange={(e) => setCounts(e.target.value)}
+              onChange={(value) => setCounts(value)}
             />
           </label>
         </div>
         {computed !== null && (
           <div className="flex-inputs">
             <label>
-              Computed RWC
-              <input type="number" readOnly value={computed.toFixed(4)} />
+              {t('Computed RWC')}
+              <NumberField readOnly value={computed.toFixed(4)} />
             </label>
           </div>
         )}

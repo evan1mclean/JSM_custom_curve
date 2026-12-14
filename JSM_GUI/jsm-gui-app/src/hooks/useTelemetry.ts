@@ -40,5 +40,18 @@ export function useTelemetry() {
     }
   }, [])
 
+  // Drop the last sample once JSM stops sending, so stale devices/speeds do not linger.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSample(prev => {
+        if (!prev) return prev
+        const ts = typeof prev.ts === 'number' ? prev.ts : null
+        if (!ts || ts < 1e12) return prev
+        return Date.now() - ts >= 2500 ? null : prev
+      })
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
   return { sample, isCalibrating, countdown }
 }

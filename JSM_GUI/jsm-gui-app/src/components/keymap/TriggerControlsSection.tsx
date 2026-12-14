@@ -1,6 +1,8 @@
 import { KeymapSection } from '../KeymapSection'
 import { SectionActions } from '../SectionActions'
+import { t } from '../../i18n'
 import keymapStyles from '../Keymap.module.css'
+import { NumberField } from '../NumberField'
 
 type TriggerControlsSectionProps = {
   adaptiveTriggerValue: string
@@ -27,11 +29,14 @@ export function TriggerControlsSection({
 }: TriggerControlsSectionProps) {
   return (
     <>
-      <KeymapSection title="Trigger controls" description="Adaptive trigger mode and soft-pull threshold for L2/R2.">
+      <KeymapSection
+        title={t('Trigger controls')}
+        description={t('Adaptive trigger mode and soft-pull threshold for L2/R2.')}
+      >
         <div className={keymapStyles.globalControls} data-capture-ignore="true">
           <div className={keymapStyles.globalControlRow}>
             <div className={keymapStyles.globalControlText}>
-              <span className={keymapStyles.globalControlTitle}>Adaptive triggers (DualSense)</span>
+              <span className={keymapStyles.globalControlTitle}>{t('Adaptive triggers (DualSense)')}</span>
             </div>
             <div className={keymapStyles.globalControlInputGroup}>
               <select
@@ -40,26 +45,27 @@ export function TriggerControlsSection({
                 onChange={(event) => onAdaptiveTriggerChange(event.target.value)}
                 disabled={applyDisabled}
               >
-                <option value="">Default (ON)</option>
-                <option value="OFF">Off</option>
+                <option value="">{t('Default (ON)')}</option>
+                <option value="OFF">{t('Off')}</option>
               </select>
             </div>
           </div>
           <div className={keymapStyles.globalControlRow}>
             <div className={keymapStyles.globalControlText}>
-              <span className={keymapStyles.globalControlTitle}>Trigger threshold</span>
+              <span className={keymapStyles.globalControlTitle}>{t('Trigger threshold')}</span>
               <span className={keymapStyles.globalControlCaption}>
-                {triggerThreshold > 0 ? `Custom TRIGGER_THRESHOLD = ${triggerThreshold.toFixed(2)}` : 'Default (0.00)'}
+                {triggerThreshold > 0
+                  ? t('Custom TRIGGER_THRESHOLD = {value}', { value: triggerThreshold.toFixed(2) })
+                  : t('Default ({value})', { value: '0.00' })}
               </span>
             </div>
             <div className={keymapStyles.globalControlInputGroup}>
-              <input
-                type="number"
+              <NumberField
                 min="0"
                 max="1"
                 step="0.01"
                 value={triggerThreshold}
-                onChange={(event) => onTriggerThresholdChange(event.target.value)}
+                onChange={(value) => onTriggerThresholdChange(value)}
                 disabled={applyDisabled}
               />
             </div>

@@ -5,6 +5,21 @@
   gap: 0.5rem;
 }
 
+.deviceToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.deviceEmpty {
+  margin-top: 0.6rem;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
 .controllerCard {
   background: var(--bg-input);
   border-radius: 10px;
@@ -96,4 +111,47 @@
 
 .toggleLabel {
   white-space: nowrap;
+}
+
+.autoConnectInline {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 400;
+  color: var(--text-mid);
+  font-size: 0.88rem;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.autoConnectInline input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.autoConnectInline input[type='checkbox']:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:global(.flex-inputs) .autoConnectInline {
+  flex: 0 0 auto;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 400;
+  color: var(--text-mid);
+}
+
+.mouseSpeedHint {
+  margin: 0.25rem 0 0.35rem 0;
+  color: #ffc450;
+  font-size: 0.88rem;
+  line-height: 1.4;
 }

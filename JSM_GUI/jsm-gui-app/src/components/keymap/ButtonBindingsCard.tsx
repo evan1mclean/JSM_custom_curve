@@ -22,8 +22,17 @@ import {
   type ButtonDefinition,
 } from '../../keymap/schema'
 import { formatStickModeLabel } from '../../constants/sticks'
+import { t } from '../../i18n'
 import stickStyles from '../Sticks.module.css'
 import keymapStyles from '../Keymap.module.css'
+import { NumberField } from '../NumberField'
+
+const stickShiftOptionLabel = (option: { value: string; label: string }) => {
+  const parsed = parseStickShiftSelection(option.value)
+  if (!parsed) return t(option.label)
+  const side = parsed.target === 'LEFT' ? t('Left stick') : t('Right stick')
+  return `${t('Stick shift')} — ${side} → ${t(formatStickModeLabel(parsed.mode))}`
+}
 
 type ButtonBindingsCardProps = {
   button: ButtonDefinition
@@ -89,7 +98,7 @@ export const ButtonBindingsCard = ({
 }: ButtonBindingsCardProps) => {
   const buttonKey = button.command.toUpperCase()
   const specialKey = specialsByButton[button.command] as keyof typeof SPECIAL_LABELS | undefined
-  const tapSpecialLabel = specialKey ? SPECIAL_LABELS[specialKey] ?? '' : ''
+  const tapSpecialLabel = specialKey ? t(SPECIAL_LABELS[specialKey] ?? '') : ''
   const stickShiftEntries = stickModeShiftAssignments?.[buttonKey] ?? []
   const shiftDisplayMode = stickShiftDisplayModes[buttonKey] ?? 'tap'
   const tapStickShiftEntry = shiftDisplayMode === 'tap' ? stickShiftEntries[0] : undefined
@@ -109,7 +118,7 @@ export const ButtonBindingsCard = ({
         <span className={keymapStyles.buttonName}>
           {button.playstation === button.xbox ? button.playstation : `${button.playstation} / ${button.xbox}`}
         </span>
-        <span className={keymapStyles.buttonMeta}>{button.description}</span>
+        <span className={keymapStyles.buttonMeta}>{t(button.description)}</span>
       </div>
       <div className={keymapStyles.keymapBindingControls}>
         {rows.map(row => {
@@ -121,17 +130,18 @@ export const ButtonBindingsCard = ({
               if (row.binding) return row.binding
               if (tapSpecialLabel) return tapSpecialLabel
               if (tapStickShiftEntry) {
-                return `${tapStickShiftEntry.target === 'LEFT' ? 'Left stick' : 'Right stick'} → ${formatStickModeLabel(tapStickShiftEntry.mode)}`
+                const side = tapStickShiftEntry.target === 'LEFT' ? t('Left stick') : t('Right stick')
+                return `${side} → ${t(formatStickModeLabel(tapStickShiftEntry.mode))}`
               }
               return ''
             }
             if (isSpecialValue && row.binding) {
-              return SPECIAL_LABELS[row.binding]
+              return t(SPECIAL_LABELS[row.binding])
             }
             return row.binding || ''
           })()
           const showHeader = row.slot !== 'tap' || hasExtraRows
-          const headerLabel = row.slot === 'tap' && hasExtraRows ? 'Regular Press' : row.label
+          const headerLabel = row.slot === 'tap' && hasExtraRows ? t('Regular Press') : row.label
           let rowSpecialOptions = MODIFIER_SLOT_TYPES.includes(row.slot as BindingSlot)
             ? SPECIAL_OPTION_MANUAL_LIST
             : SPECIAL_OPTION_LIST
@@ -140,9 +150,15 @@ export const ButtonBindingsCard = ({
               ...rowSpecialOptions,
               STICK_SHIFT_HEADER_OPTION,
               STICK_SHIFT_RIGHT_HEADER,
-              ...STICK_SHIFT_SPECIAL_OPTIONS.filter(o => o.value.includes(':RIGHT:')),
+              ...STICK_SHIFT_SPECIAL_OPTIONS.filter(o => o.value.includes(':RIGHT:')).map(o => ({
+                ...o,
+                label: stickShiftOptionLabel(o),
+              })),
               STICK_SHIFT_LEFT_HEADER,
-              ...STICK_SHIFT_SPECIAL_OPTIONS.filter(o => o.value.includes(':LEFT:')),
+              ...STICK_SHIFT_SPECIAL_OPTIONS.filter(o => o.value.includes(':LEFT:')).map(o => ({
+                ...o,
+                label: stickShiftOptionLabel(o),
+              })),
             ]
           }
           const specialValue = (() => {
@@ -179,7 +195,12 @@ export const ButtonBindingsCard = ({
               manualInfo?.modifierCommand ??
               getDefaultModifierForButton(button.command, modifierOptions)
             : undefined
-          const modifierLabel = row.slot === 'simultaneous' ? 'Combine with' : row.slot === 'diagonal' ? 'Diagonal with' : 'Modifier button'
+          const modifierLabel =
+            row.slot === 'simultaneous'
+              ? t('Combine with')
+              : row.slot === 'diagonal'
+                ? t('Diagonal with')
+                : t('Modifier button')
           let rowModifierOptions = modifierOptions
           if (
             needsModifier &&
@@ -204,7 +225,7 @@ export const ButtonBindingsCard = ({
                     button.command,
                     row.slot,
                     row.id,
-                    row.slot === 'hold' ? 'Press and hold binding…' : 'Press any key or mouse button…',
+                    row.slot === 'hold' ? t('Press and hold binding…') : t('Press any key or mouse button…'),
                     needsModifier ? modifierValue : undefined
                   )
                 }
@@ -296,7 +317,8 @@ export const ButtonBindingsCard = ({
           />
               {isLegacyFileCall && (
                 <div className="legacy-binding-warning">
-                  Legacy script detected — place the referenced file inside <code>JSM_GUI/bin/</code> or clear this row.
+                  {t('Legacy script detected — place the referenced file inside')} <code>JSM_GUI/bin/</code>{' '}
+                  {t('or clear this row.')}
                 </div>
               )}
             </Fragment>
@@ -342,39 +364,39 @@ export const ButtonBindingsCard = ({
                   event.target.value = ''
                 }}
               >
-                <option value="">Add extra binding</option>
+                <option value="">{t('Add extra binding')}</option>
                 {availableSlots.map(slot => (
                   <option key={`${button.command}-${slot}-opt`} value={slot}>
                     {slot === 'hold'
-                      ? 'Hold (press & hold)'
+                      ? t('Hold (press & hold)')
                       : slot === 'double'
-                        ? 'Double press'
+                        ? t('Double press')
                         : slot === 'chord'
-                          ? 'Chorded press'
+                          ? t('Chorded press')
                           : slot === 'simultaneous'
-                            ? 'Simultaneous press'
-                            : 'Diagonal press'}
+                            ? t('Simultaneous press')
+                            : t('Diagonal press')}
                   </option>
                 ))}
                 {onStickModeShiftChange && (
                   <>
                     <option value={STICK_SHIFT_HEADER_OPTION.value} disabled>
-                      Stick mode shifts
+                      {t('Stick mode shifts')}
                     </option>
                     <option value={STICK_SHIFT_RIGHT_HEADER.value} disabled>
-                      {STICK_SHIFT_RIGHT_HEADER.label}
+                      {t(STICK_SHIFT_RIGHT_HEADER.label)}
                     </option>
                     {STICK_SHIFT_SPECIAL_OPTIONS.filter(o => o.value.includes(':RIGHT:')).map(option => (
                       <option key={`${button.command}-${option.value}`} value={option.value}>
-                        {option.label}
+                        {stickShiftOptionLabel(option)}
                       </option>
                     ))}
                     <option value={STICK_SHIFT_LEFT_HEADER.value} disabled>
-                      {STICK_SHIFT_LEFT_HEADER.label}
+                      {t(STICK_SHIFT_LEFT_HEADER.label)}
                     </option>
                     {STICK_SHIFT_SPECIAL_OPTIONS.filter(o => o.value.includes(':LEFT:')).map(option => (
                       <option key={`${button.command}-${option.value}`} value={option.value}>
-                        {option.label}
+                        {stickShiftOptionLabel(option)}
                       </option>
                     ))}
                   </>
@@ -396,8 +418,9 @@ export const ButtonBindingsCard = ({
               if (tapDisplaysShift) {
                 return null
               }
-              const label = entry.target === 'LEFT' ? 'Left stick mode shift' : 'Right stick mode shift'
-              const buttonLabel = `${entry.target === 'LEFT' ? 'Left stick' : 'Right stick'} → ${formatStickModeLabel(entry.mode)}`
+              const label = entry.target === 'LEFT' ? t('Left stick mode shift') : t('Right stick mode shift')
+              const side = entry.target === 'LEFT' ? t('Left stick') : t('Right stick')
+              const buttonLabel = `${side} → ${t(formatStickModeLabel(entry.mode))}`
               return (
                 <div className={`${keymapStyles.bindingRow} ${keymapStyles.manualStickShift}`} key={`${button.command}-${entry.target}`}>
                   <div className={keymapStyles.bindingRowHeader}>
@@ -418,7 +441,7 @@ export const ButtonBindingsCard = ({
                       }}
                       data-capture-ignore="true"
                     >
-                      Clear
+                      {t('Clear')}
                     </button>
                   </div>
                 </div>
@@ -429,15 +452,14 @@ export const ButtonBindingsCard = ({
         {buttonHasTrackball && (
           <div className={keymapStyles.trackballInline} data-capture-ignore="true">
             <label>
-              Trackball decay
-              <input
-                type="number"
+              {t('Trackball decay')}
+              <NumberField
                 min="0"
                 max="5"
                 step="0.1"
                 value={trackballDecay}
-                onChange={(event) => onTrackballDecayChange(event.target.value)}
-                placeholder="Default (1.0)"
+                onChange={(value) => onTrackballDecayChange(value)}
+                placeholder={t('Default ({value})', { value: '1.0' })}
               />
             </label>
             <input

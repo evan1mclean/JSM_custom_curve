@@ -3,6 +3,7 @@ import { version as APP_VERSION } from '../package.json'
 import sideNavStyles from './components/SideNav.module.css'
 import topBarStyles from './components/TopBar.module.css'
 import { ThemeToggle } from './components/ThemeToggle'
+import { LanguageToggle } from './components/LanguageToggle'
 import { useState, useEffect } from 'react'
 import { useTelemetry } from './hooks/useTelemetry'
 import miscStyles from './components/Misc.module.css'
@@ -13,7 +14,7 @@ import { GyroBehaviorControls } from './components/GyroBehaviorControls'
 import { NoiseSteadyingControls } from './components/NoiseSteadyingControls'
 import { KeymapControls } from './components/KeymapControls'
 import { SectionActions } from './components/SectionActions'
-import { LOCK_MESSAGE } from './constants/messages'
+import { getLockMessage } from './constants/messages'
 import { DEFAULT_HOLD_PRESS_TIME } from './constants/defaults'
 import { HelpDocsPage } from './components/HelpDocsPage'
 import { useProfileLibrary } from './hooks/useProfileLibrary'
@@ -24,6 +25,8 @@ import { UpdateBanner } from './components/UpdateBanner'
 import { RwcGuideModal } from './components/RwcGuideModal'
 import { updateKeymapEntry } from './utils/keymap'
 import { showToast } from './utils/toast'
+import { t, useI18n } from './i18n'
+import { NumberField } from './components/NumberField'
 
 
 type PrimaryTab = 'gyro' | 'keybinds' | 'touchpad' | 'sticks' | 'help'
@@ -48,32 +51,32 @@ const PrimaryNav = ({ primaryTab, setPrimaryTab, includeHelp = false }: PrimaryN
       className={`${sideNavStyles.navItem} ${primaryTab === 'gyro' ? sideNavStyles.active : ''}`}
       onClick={() => setPrimaryTab('gyro')}
     >
-      Gyro & Sensitivity
+      {t('Gyro & Sensitivity')}
     </button>
     <button
       className={`${sideNavStyles.navItem} ${primaryTab === 'keybinds' ? sideNavStyles.active : ''}`}
       onClick={() => setPrimaryTab('keybinds')}
     >
-      Keybinds
+      {t('Keybinds')}
     </button>
     <button
       className={`${sideNavStyles.navItem} ${primaryTab === 'touchpad' ? sideNavStyles.active : ''}`}
       onClick={() => setPrimaryTab('touchpad')}
     >
-      Touchpad
+      {t('Touchpad')}
     </button>
     <button
       className={`${sideNavStyles.navItem} ${primaryTab === 'sticks' ? sideNavStyles.active : ''}`}
       onClick={() => setPrimaryTab('sticks')}
     >
-      Sticks
+      {t('Sticks')}
     </button>
     {includeHelp && (
       <button
         className={`${sideNavStyles.navItem} ${primaryTab === 'help' ? sideNavStyles.active : ''}`}
         onClick={() => setPrimaryTab('help')}
       >
-        JSM Documentation
+        {t('JSM Documentation')}
       </button>
     )}
   </div>
@@ -89,7 +92,7 @@ const HelpNavButton = ({ primaryTab, setPrimaryTab }: HelpNavButtonProps) => (
     className={`${sideNavStyles.navItem} ${primaryTab === 'help' ? sideNavStyles.active : ''}`}
     onClick={() => setPrimaryTab('help')}
   >
-    JSM Documentation
+    {t('JSM Documentation')}
   </button>
 )
 
@@ -121,20 +124,21 @@ const TopBarContent = ({
     </div>
     <div className={topBarStyles.topBarRight}>
       <label className={topBarStyles.inlineSelect}>
-        <span>JSM Version</span>
+        <span>{t('JSM Version')}</span>
         <select
           className="app-select"
           value={backendChoice}
           onChange={(e) => onBackendChange(e.target.value as 'SDL' | 'legacy')}
         >
           <option value="SDL">SDL</option>
-          <option value="legacy">Legacy</option>
+          <option value="legacy">{t('Legacy')}</option>
         </select>
       </label>
     </div>
   </>
 )
 function App() {
+  const { t: tr } = useI18n()
   const { sample, isCalibrating, countdown } = useTelemetry()
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [recalibrating, setRecalibrating] = useState(false)
@@ -245,6 +249,8 @@ function App() {
     handleToggleIgnoreGyroDevice,
     scrollSensValue,
     handleScrollSensChange,
+    autoConnect,
+    handleAutoConnectChange,
     resetPendingSensitivityChanges,
   } = useKeymapConfig()
   const {
@@ -290,19 +296,61 @@ function App() {
   })
 
 
+  const handleRefreshDevices = async (): Promise<boolean> => {
+    const api = window.electronAPI
+    if (!api?.refreshDevices) {
+      showToast(tr('Device refresh is only available in the desktop app.'), 'error')
+      return false
+    }
+    try {
+      const result = await api.refreshDevices()
+      if (result?.success) {
+        if (result.calibrated === false) {
+          showToast(tr('Controllers rescanned. Recalibrate gyro manually if needed.'))
+        } else {
+          showToast(tr('Controllers rescanned and gyro recalibrated.'))
+        }
+        return true
+      }
+      showToast(tr('Start JoyShockMapper first, then scan for controllers.'), 'error')
+      return false
+    } catch (err) {
+      console.error(err)
+      showToast(tr('Failed to rescan controllers.'), 'error')
+      return false
+    }
+  }
+
+  const handleOpenConfigFolder = async () => {
+    const api = window.electronAPI
+    if (!api?.openConfigFolder) {
+      showToast(tr('Open config folder is only available in the desktop app.'), 'error')
+      return
+    }
+    try {
+      const result = await api.openConfigFolder()
+      if (!result?.success) {
+        showToast(tr('Failed to open the config folder.'), 'error')
+      }
+    } catch (err) {
+      console.error(err)
+      showToast(tr('Failed to open the config folder.'), 'error')
+    }
+  }
+
   const handleRecalibrate = async () => {
     if (isCalibrating || recalibrating) return
     setRecalibrating(true)
     try {
       const result = await window.electronAPI?.recalibrateGyro?.()
       if (result?.success) {
-        setStatusMessage('Recalibration started.')
+        setStatusMessage(tr('Recalibration started.'))
       } else {
-        setStatusMessage('Failed to start recalibration.')
+        setStatusMessage(tr('Failed to start recalibration.'))
       }
     } catch (err) {
       console.error(err)
-      setStatusMessage('Failed to start recalibration.')
+      setStatusMessage(tr('Failed to start recalibration.'))
     } finally {
       setRecalibrating(false)
       setTimeout(() => setStatusMessage(null), 3000)
@@ -333,9 +381,9 @@ function App() {
   }
   const currentMode: 'static' | 'accel' =
     sensitivityView === 'modeshift' && sensitivityModeshiftButton ? selectedModeshiftMode : selectedBaseMode
-  const profileLabel = currentLibraryProfile ?? 'Unsaved profile'
+  const profileLabel = currentLibraryProfile ?? tr('Unsaved profile')
   const profileFileLabel = `${profileLabel}${profileLabel.endsWith('.txt') ? '' : '.txt'}`
-  const lockMessage = LOCK_MESSAGE
+  const lockMessage = getLockMessage()
   const [backendChoice, setBackendChoice] = useState<'SDL' | 'legacy'>('SDL')
 
   useEffect(() => {
@@ -409,13 +457,13 @@ function App() {
   const renderGyroNav = () => (
     <div className="subnav">
       <button className={`pill-tab ${gyroSubTab === 'behavior' ? 'active' : ''}`} onClick={() => setGyroSubTab('behavior')}>
-        Gyro Behavior
+        {t('Gyro Behavior')}
       </button>
       <button className={`pill-tab ${gyroSubTab === 'sensitivity' ? 'active' : ''}`} onClick={() => setGyroSubTab('sensitivity')}>
-        Sensitivity
+        {t('Sensitivity')}
       </button>
       <button className={`pill-tab ${gyroSubTab === 'noise' ? 'active' : ''}`} onClick={() => setGyroSubTab('noise')}>
-        Noise & Steadying
+        {t('Noise & Steadying')}
       </button>
     </div>
   )
@@ -424,14 +472,14 @@ function App() {
     <div className="subnav">
       {(['global', 'face', 'dpad', 'bumpers', 'triggers', 'center', 'paddles', 'extra'] as KeybindsSubTab[]).map(entry => (
         <button key={entry} className={`pill-tab ${keybindsSubTab === entry ? 'active' : ''}`} onClick={() => setKeybindsSubTab(entry)}>
-          {entry === 'global' && 'Global Settings'}
-          {entry === 'face' && 'Face'}
-          {entry === 'dpad' && 'D-pad'}
-          {entry === 'bumpers' && 'Bumpers'}
-          {entry === 'triggers' && 'Triggers'}
-          {entry === 'center' && 'Center'}
-          {entry === 'paddles' && 'Paddles'}
-          {entry === 'extra' && 'Extra'}
+          {entry === 'global' && t('Global Settings')}
+          {entry === 'face' && t('Face')}
+          {entry === 'dpad' && t('D-pad')}
+          {entry === 'bumpers' && t('Bumpers')}
+          {entry === 'triggers' && t('Triggers')}
+          {entry === 'center' && t('Center')}
+          {entry === 'paddles' && t('Paddles')}
+          {entry === 'extra' && t('Extra')}
         </button>
       ))}
     </div>
@@ -440,10 +488,10 @@ function App() {
   const renderTouchpadNav = () => (
     <div className="subnav">
       <button className={`pill-tab ${touchpadSubTab === 'mode' ? 'active' : ''}`} onClick={() => setTouchpadSubTab('mode')}>
-        Mode
+        {t('Mode')}
       </button>
       <button className={`pill-tab ${touchpadSubTab === 'bind' ? 'active' : ''}`} onClick={() => setTouchpadSubTab('bind')}>
-        Bindings
+        {t('Bindings')}
       </button>
     </div>
   )
@@ -451,10 +499,10 @@ function App() {
   const renderSticksNav = () => (
     <div className="subnav">
       <button className={`pill-tab ${sticksSubTab === 'bindings' ? 'active' : ''}`} onClick={() => setSticksSubTab('bindings')}>
-        Bindings
+        {t('Bindings')}
       </button>
       <button className={`pill-tab ${sticksSubTab === 'modes' ? 'active' : ''}`} onClick={() => setSticksSubTab('modes')}>
-        Modes & Settings
+        {t('Modes & Settings')}
       </button>
     </div>
   )
@@ -472,6 +520,9 @@ function App() {
                 devices={sample?.devices}
                 ignoredDevices={ignoredGyroDevices}
                 onToggleIgnoreDevice={handleToggleIgnoreGyroDevice}
+                autoConnect={autoConnect}
+                onAutoConnectChange={handleAutoConnectChange}
+                onRefreshDevices={handleRefreshDevices}
                 onInGameSensChange={handleInGameSensChange}
                 onRealWorldCalibrationChange={handleRealWorldCalibrationChange}
                 onTickTimeChange={handleTickTimeChange}
@@ -768,11 +819,12 @@ function App() {
       <UpdateBanner />
       {/* Desktop sidebar */}
       <aside className={sideNavStyles.sideNav}>
-        <div className={sideNavStyles.navBrand}>JSM Custom Curve</div>
+        <div className={sideNavStyles.navBrand}>{t('JSM Custom Curve')}</div>
         <PrimaryNav primaryTab={primaryTab} setPrimaryTab={setPrimaryTab} />
         <div className={sideNavStyles.navFooter}>
           <HelpNavButton primaryTab={primaryTab} setPrimaryTab={setPrimaryTab} />
           <ThemeToggle />
+          <LanguageToggle />
           <div className={sideNavStyles.navVersion}>v{APP_VERSION}</div>
         </div>
       </aside>
@@ -780,11 +832,12 @@ function App() {
       <div className="responsive-header">
         <div className={sideNavStyles.navHeaderRow}>
           <div>
-            <div className={sideNavStyles.navBrand}>JSM Custom Curve</div>
+            <div className={sideNavStyles.navBrand}>{t('JSM Custom Curve')}</div>
             <PrimaryNav primaryTab={primaryTab} setPrimaryTab={setPrimaryTab} includeHelp />
           </div>
           <div className={sideNavStyles.navToggleFloat}>
             <ThemeToggle compact />
+            <LanguageToggle compact />
           </div>
         </div>
         <div className="responsive-header-divider" />
@@ -819,21 +872,21 @@ function App() {
               {isCalibrating ? (
                 <div className="recalibrate-row">
                   <span className="calibration-pill calibration-pill-inline">
-                    Calibrating — ({countdown ?? '…'})
+                    {tr('Calibrating')} ({countdown ?? '…'})
                   </span>
                 </div>
               ) : (
                 <button className="secondary-btn rail-button" onClick={handleRecalibrate} disabled={recalibrating}>
-                  {recalibrating ? 'Recalibrating…' : 'Recalibrate gyro'}
+                  {recalibrating ? tr('Recalibrating…') : tr('Recalibrate gyro')}
                 </button>
               )}
             </div>
             <div className="profile-summary-card">
               <div className="profile-summary-header">
-                <div className="profile-summary-title">Profile</div>
+                <div className="profile-summary-title">{tr('Profile')}</div>
               </div>
               <label className="profile-summary-select">
-                Quick switch
+                {tr('Quick switch')}
                 <select
                   className="app-select"
                   disabled={isCalibrating}
@@ -845,7 +898,7 @@ function App() {
                   }}
                 >
                   <option value="" disabled>
-                    Select profile
+                    {tr('Select profile')}
                   </option>
                   {(libraryProfiles ?? []).map(name => (
                     <option key={name} value={name}>
@@ -856,7 +909,7 @@ function App() {
               </label>
               <div className="profile-summary-actions">
                 <button className="secondary-btn" onClick={() => setProfileModalOpen(true)}>
-                  Manage profiles
+                  {tr('Manage profiles')}
                 </button>
               </div>
             </div>
@@ -891,21 +944,20 @@ function App() {
         <div className="modal-overlay">
           <div className="modal-card">
             <div className="modal-header">
-              <h3>Real-world calibration</h3>
+              <h3>{tr('Real-world calibration')}</h3>
               {calibrationLoadMessage && <span className="profile-status inline-flag">{calibrationLoadMessage}</span>}
             </div>
             <p className="modal-description">
-              Set your in-game sensitivity and number of turns below, then apply the preset to JSM. In-game, rotate the stick to complete exactly that many full rotations in game. More turns gives a more accurate calculation. Come back here and hit Run Calculation.
+              {tr('Set your in-game sensitivity and number of turns below, then apply the preset to JSM. In-game, rotate the stick to complete exactly that many full rotations in game. More turns gives a more accurate calculation. Come back here and hit Run Calculation.')}
             </p>
             <div className="flex-inputs">
               <label>
-                In-Game Sensitivity
-                <input
-                  type="number"
+                {tr('In-Game Sensitivity')}
+                <NumberField
                   step="0.1"
                   value={calibrationInGameSens}
-                  onChange={(event) => {
-                    setCalibrationInGameSens(event.target.value)
+                  onChange={(value) => {
+                    setCalibrationInGameSens(value)
                     setCalibrationDirty(true)
                   }}
                 />
@@ -913,8 +965,8 @@ function App() {
             </div>
             <div className="flex-inputs">
               <label>
-                Counter OS mouse speed
-                <p className="field-description">Enable for non-raw-input games when Windows pointer speed isn’t 6/11.</p>
+                {tr('Counter OS mouse speed')}
+                <p className="field-description">{tr('Enable for non-raw-input games when Windows pointer speed isn’t 6/11.')}</p>
                 <select
                   className="app-select"
                   value={calibrationCounterOs ? 'ON' : 'OFF'}
@@ -923,20 +975,19 @@ function App() {
                     setCalibrationDirty(true)
                   }}
                 >
-                  <option value="OFF">Off (default)</option>
-                  <option value="ON">On</option>
+                  <option value="OFF">{tr('Off (default)')}</option>
+                  <option value="ON">{tr('On')}</option>
                 </select>
               </label>
             </div>
             <div className="flex-inputs">
               <label>
-                Number of turns
-                <input
-                  type="number"
+                {tr('Number of turns')}
+                <NumberField
                   step="0.5"
                   min="0.5"
                   value={calibrationTurns}
-                  onChange={(e) => setCalibrationTurns(e.target.value)}
+                  onChange={(value) => setCalibrationTurns(value)}
                 />
               </label>
             </div>
@@ -956,15 +1007,15 @@ function App() {
                 onClick={() => handleRunCalibration(parseFloat(calibrationTurns) || 1)}
                 disabled={isCalibrating}
               >
-                Run calculation
+                {tr('Run calculation')}
               </button>
-              <button type="button" className="secondary-btn" onClick={() => { handleCloseCalibration(); showToast(`Active profile: ${profileLabel}`) }}>
-                Close
+              <button type="button" className="secondary-btn" onClick={() => { handleCloseCalibration(); showToast(tr('Active profile: {name}', { name: profileLabel })) }}>
+                {tr('Close')}
               </button>
             </div>
             {calibrationOutput && (
               <>
-                <div className={miscStyles.calibrationOutputLabel}>Calculation result</div>
+                <div className={miscStyles.calibrationOutputLabel}>{tr('Calculation result')}</div>
                 <div className={miscStyles.calibrationOutput} data-capture-ignore="true">
                   <pre>{calibrationOutput}</pre>
                 </div>
@@ -988,9 +1039,9 @@ function App() {
         <div className="modal-overlay">
           <div className="modal-card profile-modal">
             <div className="modal-header">
-              <h3>Profiles</h3>
+              <h3>{tr('Profiles')}</h3>
               <button className="secondary-btn" onClick={() => setProfileModalOpen(false)}>
-                Close
+                {tr('Close')}
               </button>
             </div>
             <ProfileManager
@@ -1008,6 +1059,7 @@ function App() {
               onAddProfile={handleCreateProfile}
               onLoadLibraryProfile={handleLoadProfileFromLibrary}
               onCopyActiveProfile={handleCopyActiveProfile}
+              onOpenConfigFolder={handleOpenConfigFolder}
             />
           </div>
         </div>

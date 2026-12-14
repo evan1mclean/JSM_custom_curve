@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import graphStyles from './Graph.module.css'
 import { useTheme } from '../hooks/useTheme'
+import { t, useI18n } from '../i18n'
 
 interface SensitivityGraphProps {
   minThreshold?: number
@@ -103,6 +104,9 @@ export function SensitivityGraph(props: SensitivityGraphProps) {
   const axisRef = useRef<AxisLayout | null>(null)
   const [hoverSpeed, setHoverSpeed] = useState<number | null>(null)
   const { theme } = useTheme()
+  // Canvas text is drawn imperatively, so the locale must be a dependency of
+  // both draw effects to relabel axes/tooltips when the language changes.
+  const { locale } = useI18n()
   const {
     minThreshold,
     maxThreshold,
@@ -200,7 +204,7 @@ export function SensitivityGraph(props: SensitivityGraphProps) {
       ctx.fillStyle = '#777'
       ctx.font = '16px sans-serif'
       ctx.textAlign = 'center'
-      ctx.fillText('Provide required sensitivity + curve inputs to preview.', baseWidth / 2, baseHeight / 2)
+      ctx.fillText(t('Provide required sensitivity + curve inputs to preview.'), baseWidth / 2, baseHeight / 2)
       return
     }
 
@@ -214,7 +218,7 @@ export function SensitivityGraph(props: SensitivityGraphProps) {
     ctx.fillStyle = labelColor
     ctx.font = '14px sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText('Threshold (°/s)', paddingLeft + graphWidth / 2, baseHeight - 10)
+    ctx.fillText(t('Threshold (°/s)'), paddingLeft + graphWidth / 2, baseHeight - 10)
     ctx.save()
     ctx.translate(18, paddingTop + graphHeight / 2 + 20)
     ctx.rotate(-Math.PI / 2)
@@ -348,7 +352,7 @@ export function SensitivityGraph(props: SensitivityGraphProps) {
     }
 
     ctx.textAlign = 'center'
-  }, [minThreshold, maxThreshold, minSensX, minSensY, maxSensX, maxSensY, normalized, currentSensX, omega, disableLiveDot, curveType, naturalVHalf, powerVRef, powerExponent, sigmoidMid, sigmoidWidth, jumpTau, theme])
+  }, [minThreshold, maxThreshold, minSensX, minSensY, maxSensX, maxSensY, normalized, currentSensX, omega, disableLiveDot, curveType, naturalVHalf, powerVRef, powerExponent, sigmoidMid, sigmoidWidth, jumpTau, theme, locale])
 
   // Hover overlay
   useEffect(() => {
@@ -420,7 +424,7 @@ export function SensitivityGraph(props: SensitivityGraphProps) {
 
     // Tooltip box
     ctx.font = '12px sans-serif'
-    const line1 = `Sensitivity: ${sens.toFixed(2)}`
+    const line1 = `${t('Sensitivity')}: ${sens.toFixed(2)}`
     const line2 = `${hoverSpeed.toFixed(0)} \u00b0/s`
     const pad = 8
     const lineHeight = 16
@@ -446,7 +450,7 @@ export function SensitivityGraph(props: SensitivityGraphProps) {
     ctx.textAlign = 'left'
     ctx.fillText(line1, tooltipX + pad, tooltipY + pad + 11)
     ctx.fillText(line2, tooltipX + pad, tooltipY + pad + 11 + lineHeight)
-  }, [hoverSpeed, theme, curveType, minSensX, maxSensX, minThreshold, maxThreshold, naturalVHalf, powerVRef, powerExponent, sigmoidMid, sigmoidWidth, jumpTau])
+  }, [hoverSpeed, theme, curveType, minSensX, maxSensX, minThreshold, maxThreshold, naturalVHalf, powerVRef, powerExponent, sigmoidMid, sigmoidWidth, jumpTau, locale])
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const axis = axisRef.current

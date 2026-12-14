@@ -1,33 +1,49 @@
-export const LOCK_MESSAGE = 'Calibrating — place controller on a flat surface'
-export const PENDING_MESSAGE = 'Pending changes — click Apply to send to JoyShockMapper.'
+import { t } from '../i18n'
 
-export const APPLY_KEYMAP_FAILED = 'Failed to apply keymap.'
-export const LOAD_PROFILE_FAILED = 'Failed to load profile from library.'
-export const CREATE_PROFILE_FAILED = 'Failed to create profile.'
-export const RENAME_PROFILE_FAILED = 'Failed to rename profile.'
-export const DELETE_PROFILE_FAILED = 'Failed to delete profile.'
-export const IMPORT_PROFILE_FAILED = 'Failed to import profile.'
-export const COPY_PROFILE_FAILED = 'Failed to copy active profile.'
-export const EMPTY_PROFILE_NAME = 'Profile name cannot be empty.'
+/**
+ * Display text only — never feed these strings to JoyShockMapper. JSM commands
+ * and values are protocol strings and must stay in English (see the senders in
+ * hooks/ and utils/configSerializer.ts).
+ *
+ * These are getters rather than constants so the language can change at runtime
+ * without reloading the window.
+ */
 
+export const getLockMessage = () => t('Calibrating — place controller on a flat surface')
+export const getPendingMessage = () =>
+  t('Pending changes — click Apply to send to JoyShockMapper.')
+
+export const getApplyKeymapFailedMessage = () => t('Failed to apply keymap.')
+export const getLoadProfileFailedMessage = () => t('Failed to load profile from library.')
+export const getCreateProfileFailedMessage = () => t('Failed to create profile.')
+export const getRenameProfileFailedMessage = () => t('Failed to rename profile.')
+export const getDeleteProfileFailedMessage = () => t('Failed to delete profile.')
+export const getImportProfileFailedMessage = () => t('Failed to import profile.')
+export const getCopyProfileFailedMessage = () => t('Failed to copy active profile.')
+export const getEmptyProfileNameMessage = () => t('Profile name cannot be empty.')
+
+// `.txt` profile files (and the text editor) stay in English, only the
+// surrounding UI is translated.
 export const formatAppliedProfileMessage = (profileName: string, restarted: boolean) =>
   restarted
-    ? `Applied ${profileName} to JoyShockMapper (restarted).`
-    : `Applied ${profileName} to JoyShockMapper.`
+    ? t('Applied {name} to JoyShockMapper (restarted).', { name: profileName })
+    : t('Applied {name} to JoyShockMapper.', { name: profileName })
 
 export const formatLoadedProfileMessage = (profileName: string) =>
-  `Loaded "${profileName}" from library and applied it to JoyShockMapper.`
+  t('Loaded "{name}" from library and applied it to JoyShockMapper.', { name: profileName })
 
-export const formatDeletedProfileMessage = (profileName: string) => `Deleted "${profileName}" from library.`
+export const formatDeletedProfileMessage = (profileName: string) =>
+  t('Deleted "{name}" from library.', { name: profileName })
 
 export const formatImportedProfileMessage = (profileName: string) =>
-  `Imported "${profileName}" into the editor. Click Apply to use it.`
+  t('Imported "{name}" into the editor. Click Apply to use it.', { name: profileName })
 
 export const formatCopiedProfileMessage = (profileName: string) =>
-  `Copied active profile to "${profileName}".`
+  t('Copied active profile to "{name}".', { name: profileName })
 
 // Calibration
-export const CALIBRATION_PRESET_LOADED = 'Calibration preset loaded.'
-export const CALIBRATION_PRESET_FAILED = 'Failed to load calibration preset.'
-export const CALIBRATION_NO_RESPONSE = 'No response captured.'
-export const formatCalibrationRunFailed = (err: unknown) => `Failed to run calculation: ${String(err)}`
+export const getCalibrationPresetLoadedMessage = () => t('Calibration preset loaded.')
+export const getCalibrationPresetFailedMessage = () => t('Failed to load calibration preset.')
+export const getCalibrationNoResponseMessage = () => t('No response captured.')
+export const formatCalibrationRunFailed = (err: unknown) =>
+  t('Failed to run calculation: {error}', { error: String(err) })

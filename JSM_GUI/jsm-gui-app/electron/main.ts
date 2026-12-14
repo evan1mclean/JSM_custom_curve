@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fs from 'node:fs/promises'
 import * as dgram from 'node:dgram'
-import { spawn, ChildProcess } from 'node:child_process'
+import { execFile, spawn, ChildProcess } from 'node:child_process'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // The built directory structure
@@ -31,6 +31,16 @@ const BACKEND_FILE = path.join(DATA_DIR, 'backend.json')
 let win: BrowserWindow | null
 let telemetrySocket: dgram.Socket | null = null
 let latestTelemetryPacket: Record<string, unknown> | null = null
+
+// A telemetry packet older than this is treated as stale (JSM stopped or paused).
+const TELEMETRY_STALE_MS = 2500
+
+function isFreshTelemetry(packet: Record<string, unknown> | null): boolean {
+  if (!packet) return false
+  const ts = typeof packet.ts === 'number' ? packet.ts : null
+  if (!ts || ts < 1e12) return true // unknown/relative timestamps: do not judge
+  return Date.now() - ts < TELEMETRY_STALE_MS
+}
 let jsmProcess: ChildProcess | null = null
 let calibrationTimer: NodeJS.Timeout | null = null
 let calibrationSecondsSetting = 5
@@ -436,6 +446,44 @@ async function tryInjectConsoleCommand(command: string) {
   })
 }
 
+// Mirrors windowsSensitivityMappings in JoyShockMapper/src/win32/InputHelpers.cpp.
+// Index = MouseSensitivity registry value (1-20), the same value JSM's
+// getMouseSpeed() receives from SPI_GETMOUSESPEED. Index 0 is unused.
+const WINDOWS_SENSITIVITY_MULTIPLIERS = [
+  0, 1 / 32, 1 / 16, 1 / 8, 2 / 8, 3 / 8, 4 / 8, 5 / 8, 6 / 8, 7 / 8,
+  1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5,
+] as const
+
+function readWindowsMouseSpeed(): Promise<{ registryValue: number; multiplier: number } | null> {
+  if (process.platform !== 'win32') {
+    return Promise.resolve(null)
+  }
+  return new Promise(resolve => {
+    execFile(
+      'reg',
+      ['query', 'HKCU\\Control Panel\\Mouse', '/v', 'MouseSensitivity'],
+      { windowsHide: true },
+      (err, stdout) => {
+        if (err) {
+          resolve(null)
+          return
+        }
+        const match = stdout.match(/MouseSensitivity\s+REG_SZ\s+(\d+)/i)
+        if (!match) {
+          resolve(null)
+          return
+        }
+        const registryValue = Number(match[1])
+        if (!Number.isInteger(registryValue) || registryValue < 1 || registryValue > 20) {
+          resolve(null)
+          return
+        }
+        resolve({ registryValue, multiplier: WINDOWS_SENSITIVITY_MULTIPLIERS[registryValue] })
+      },
+    )
+  })
+}
+
 async function runConsoleCommandWithOutput(command: string) {
   if (process.platform !== 'win32') {
     return { success: false, output: '' }
@@ -571,7 +619,7 @@ async function createWindow() {
   // Test active push message to Renderer-process.
   win.webContents.on('did-finish-load', () => {
     win?.webContents.send('main-process-message', (new Date).toLocaleString())
-    if (latestTelemetryPacket) {
+    if (latestTelemetryPacket && isFreshTelemetry(latestTelemetryPacket)) {
       win?.webContents.send('telemetry-sample', latestTelemetryPacket)
     }
     if (pendingUpdateVersion) {
@@ -727,6 +775,49 @@ async function restoreUserDataAfterUpdate() {
 }
 
 ipcMain.handle('open-external', (_event, url: string) => shell.openExternal(url))
+
+ipcMain.handle('refresh-devices', async () => {
+  const injected = await tryInjectConsoleCommand('RECONNECT_CONTROLLERS')
+  if (!injected) {
+    await writeLog('Failed to inject RECONNECT_CONTROLLERS — is JoyShockMapper running?')
+    return { success: false, calibrated: false }
+  }
+  // Reconnecting resets JSM's gyro calibration, so re-run the same startup
+  // sequence the recalibrate button uses (RESTART_GYRO_CALIBRATION / SLEEP /
+  // FINISH_GYRO_CALIBRATION + reload the active profile).
+  await new Promise(resolve => setTimeout(resolve, 800))
+  const calibrated = await tryInjectConsoleCommand(STARTUP_COMMAND)
+  if (calibrated) {
+    startCalibrationCountdown(calibrationSecondsSetting)
+  } else {
+    await writeLog('Reconnected devices but failed to inject OnStartUp.txt for gyro recalibration.')
+  }
+  return { success: true, calibrated }
+})
+
+ipcMain.handle('get-os-mouse-speed', async () => {
+  const reading = await readWindowsMouseSpeed()
+  if (!reading) {
+    return { success: false as const }
+  }
+  return { success: true as const, ...reading, outputFactor: 1 / reading.multiplier }
+})
+
+ipcMain.handle('open-config-folder', async () => {
+  try {
+    await ensureLibraryDir()
+    const openError = await shell.openPath(PROFILE_LIBRARY_DIR)
+    if (openError) {
+      await writeLog(`Failed to open config folder (${PROFILE_LIBRARY_DIR}): ${openError}`)
+      return { success: false, error: openError }
+    }
+    return { success: true, path: PROFILE_LIBRARY_DIR }
+  } catch (err) {
+    await writeLog(`Failed to open config folder: ${String(err)}`)
+    return { success: false, error: String(err) }
+  }
+})
+
 ipcMain.handle('download-update', () => autoUpdater.downloadUpdate())
 ipcMain.handle('install-update', async () => {
   await backupUserDataForUpdate()

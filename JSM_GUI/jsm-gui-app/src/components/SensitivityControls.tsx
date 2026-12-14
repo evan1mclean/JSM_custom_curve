@@ -6,7 +6,8 @@ import { Card } from './Card'
 import { TelemetrySample } from '../hooks/useTelemetry'
 import { CurvePreview } from './CurvePreview'
 import { SectionActions } from './SectionActions'
-import { LOCK_MESSAGE } from '../constants/messages'
+import { getLockMessage } from '../constants/messages'
+import { t } from '../i18n'
 
 type SensitivityControlsProps = {
   sensitivity: SensitivityValues
@@ -91,13 +92,13 @@ export function SensitivityControls({
   onRollContributionChange,
   modeshiftButton,
   onModeshiftButtonChange,
-  lockMessage = LOCK_MESSAGE,
+  lockMessage = getLockMessage(),
 }: SensitivityControlsProps) {
   const displaySensitivity = sensitivity
 
   const isTouchpadGridActive = touchpadMode === 'GRID_AND_STICK'
   const modifierOptions = buildModifierOptions(isTouchpadGridActive, isTouchpadGridActive ? touchpadGridCells : 0)
-  const modeshiftOptions = [{ value: '', label: 'No mode shift' }, ...modifierOptions]
+  const modeshiftOptions = [{ value: '', label: t('No mode shift') }, ...modifierOptions]
 
   return (
     <Card
@@ -106,17 +107,17 @@ export function SensitivityControls({
       locked={isCalibrating}
       lockMessage={lockMessage}
     >
-      <h2>Gyro Sensitivity Controls</h2>
+      <h2>{t('Gyro Sensitivity Controls')}</h2>
       <div className="mode-toggle">
         <button className={`pill-tab ${mode === 'static' ? 'active' : ''}`} onClick={() => onModeChange('static')}>
-          Static Sensitivity
+          {t('Static Sensitivity')}
         </button>
         <button className={`pill-tab ${mode === 'accel' ? 'active' : ''}`} onClick={() => onModeChange('accel')}>
-          Acceleration Curve
+          {t('Acceleration Curve')}
         </button>
       </div>
       <div className="sensitivity-shift-row">
-        <label>Mode shift button</label>
+        <label>{t('Mode shift button')}</label>
         <select
           value={modeshiftButton ?? ''}
           onChange={(event) => onModeshiftButtonChange(event.target.value)}
@@ -135,13 +136,13 @@ export function SensitivityControls({
             className={`pill-tab ${sensitivityView === 'base' ? 'active' : ''}`}
             onClick={() => onSensitivityViewChange('base')}
           >
-            Base values
+            {t('Base values')}
           </button>
           <button
             className={`pill-tab ${sensitivityView === 'modeshift' ? 'active' : ''}`}
             onClick={() => onSensitivityViewChange('modeshift')}
           >
-            Mode shift
+            {t('Mode shift')}
           </button>
         </div>
       )}

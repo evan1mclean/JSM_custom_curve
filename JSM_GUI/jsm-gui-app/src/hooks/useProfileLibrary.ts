@@ -2,19 +2,20 @@ import { useCallback, useEffect, useState } from 'react'
 import { ensureHeaderLines, sanitizeImportedConfig } from '../utils/config'
 import { parseConfigText, serializeConfig } from '../utils/configSerializer'
 import {
-  APPLY_KEYMAP_FAILED,
-  CREATE_PROFILE_FAILED,
-  DELETE_PROFILE_FAILED,
-  EMPTY_PROFILE_NAME,
-  IMPORT_PROFILE_FAILED,
-  LOAD_PROFILE_FAILED,
-  RENAME_PROFILE_FAILED,
-  COPY_PROFILE_FAILED,
   formatAppliedProfileMessage,
+  formatCopiedProfileMessage,
   formatDeletedProfileMessage,
   formatImportedProfileMessage,
-  formatCopiedProfileMessage,
+  getApplyKeymapFailedMessage,
+  getCopyProfileFailedMessage,
+  getCreateProfileFailedMessage,
+  getDeleteProfileFailedMessage,
+  getEmptyProfileNameMessage,
+  getImportProfileFailedMessage,
+  getLoadProfileFailedMessage,
+  getRenameProfileFailedMessage,
 } from '../constants/messages'
+import { t } from '../i18n'
 import { showToast } from '../utils/toast'
 
 type ApplyConfigOptions = {
@@ -114,7 +115,7 @@ export function useProfileLibrary({
         if (result?.path) {
           setActiveProfilePath(result.path)
         }
-        const profileName = options?.profileNameOverride ?? currentLibraryProfile ?? 'Unsaved profile'
+        const profileName = options?.profileNameOverride ?? currentLibraryProfile ?? t('Unsaved profile')
         const appliedMessage = formatAppliedProfileMessage(profileName, Boolean(result?.restarted))
         setStatusMessage(appliedMessage)
         showToast(appliedMessage)
@@ -122,8 +123,8 @@ export function useProfileLibrary({
         setTimeout(() => setStatusMessage(null), 3000)
       } catch (err) {
         console.error(err)
-        setStatusMessage(APPLY_KEYMAP_FAILED)
-        showToast(APPLY_KEYMAP_FAILED, 'error')
+        setStatusMessage(getApplyKeymapFailedMessage())
+        showToast(getApplyKeymapFailedMessage(), 'error')
       }
     },
     [activeProfilePath, configText, currentLibraryProfile, setAppliedConfig, setConfigText, setStatusMessage]
@@ -155,8 +156,8 @@ export function useProfileLibrary({
         }
       } catch (err) {
         console.error('Failed to load profile from library', err)
-        setStatusMessage(LOAD_PROFILE_FAILED)
-        showToast(LOAD_PROFILE_FAILED, 'error')
+        setStatusMessage(getLoadProfileFailedMessage())
+        showToast(getLoadProfileFailedMessage(), 'error')
         setTimeout(() => setStatusMessage(null), 3000)
         refreshLibraryProfiles()
       }
@@ -190,7 +191,7 @@ export function useProfileLibrary({
           [profileName ?? '']: profileName ?? '',
         }))
         await applyConfig({
-          profileNameOverride: profileName ?? 'Unsaved profile',
+          profileNameOverride: profileName ?? t('Unsaved profile'),
           textOverride: profileContent,
           profilePathOverride: profilePath,
         })
@@ -198,7 +199,7 @@ export function useProfileLibrary({
       }
     } catch (err) {
       console.error('Failed to create profile', err)
-      setStatusMessage(CREATE_PROFILE_FAILED)
+      setStatusMessage(getCreateProfileFailedMessage())
       setTimeout(() => setStatusMessage(null), 3000)
     }
   }, [applyConfig, refreshLibraryProfiles, resetPendingSensitivityChanges, setAppliedConfig, setConfigText, setStatusMessage])
@@ -208,8 +209,8 @@ export function useProfileLibrary({
       if (!window.electronAPI?.renameLibraryProfile) return
       const pendingName = (editedLibraryNames[originalName] ?? originalName).trim()
       if (!pendingName) {
-        setStatusMessage(EMPTY_PROFILE_NAME)
-        showToast(EMPTY_PROFILE_NAME, 'error')
+        setStatusMessage(getEmptyProfileNameMessage())
+        showToast(getEmptyProfileNameMessage(), 'error')
         setTimeout(() => setStatusMessage(null), 3000)
         return
       }
@@ -235,8 +236,8 @@ export function useProfileLibrary({
         }
       } catch (err) {
         console.error('Failed to rename profile', err)
-        setStatusMessage(RENAME_PROFILE_FAILED)
-        showToast(RENAME_PROFILE_FAILED, 'error')
+        setStatusMessage(getRenameProfileFailedMessage())
+        showToast(getRenameProfileFailedMessage(), 'error')
         setTimeout(() => setStatusMessage(null), 3000)
       }
     },
@@ -275,7 +276,7 @@ export function useProfileLibrary({
             setAppliedConfig(fallback.content ?? '')
             setActiveProfilePath(fallback.path ?? '')
             await applyConfig({
-              profileNameOverride: fallback.name ?? 'Unsaved profile',
+              profileNameOverride: fallback.name ?? t('Unsaved profile'),
               textOverride: fallback.content ?? '',
               profilePathOverride: fallback.path ?? '',
             })
@@ -299,7 +300,7 @@ export function useProfileLibrary({
             setConfigText('')
             setAppliedConfig('')
             setActiveProfilePath('')
-            await applyConfig({ profileNameOverride: 'Unsaved profile', textOverride: '', profilePathOverride: '' })
+            await applyConfig({ profileNameOverride: t('Unsaved profile'), textOverride: '', profilePathOverride: '' })
           }
         }
         setStatusMessage(formatDeletedProfileMessage(name))
@@ -307,8 +308,8 @@ export function useProfileLibrary({
         setTimeout(() => setStatusMessage(null), 3000)
       } catch (err) {
         console.error('Failed to delete profile', err)
-        setStatusMessage(DELETE_PROFILE_FAILED)
-        showToast(DELETE_PROFILE_FAILED, 'error')
+        setStatusMessage(getDeleteProfileFailedMessage())
+        showToast(getDeleteProfileFailedMessage(), 'error')
         setTimeout(() => setStatusMessage(null), 3000)
       }
     },
@@ -341,8 +342,8 @@ export function useProfileLibrary({
         refreshLibraryProfiles()
       } catch (err) {
         console.error('Failed to import profile', err)
-        setStatusMessage(IMPORT_PROFILE_FAILED)
-        showToast(IMPORT_PROFILE_FAILED, 'error')
+        setStatusMessage(getImportProfileFailedMessage())
+        showToast(getImportProfileFailedMessage(), 'error')
         setTimeout(() => setStatusMessage(null), 3000)
       }
     },
@@ -369,8 +370,8 @@ export function useProfileLibrary({
       }
     } catch (err) {
       console.error('Failed to copy active profile', err)
-      setStatusMessage(COPY_PROFILE_FAILED)
-      showToast(COPY_PROFILE_FAILED, 'error')
+      setStatusMessage(getCopyProfileFailedMessage())
+      showToast(getCopyProfileFailedMessage(), 'error')
       setTimeout(() => setStatusMessage(null), 3000)
     }
     return null

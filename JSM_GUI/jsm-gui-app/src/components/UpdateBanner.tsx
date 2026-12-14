@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import styles from './Misc.module.css'
+import { t } from '../i18n'
 
 type UpdateState =
   | { phase: 'idle' }
@@ -36,7 +37,7 @@ export function UpdateBanner() {
     <div className={styles.updateBanner}>
       {update.phase === 'available' && (
         <>
-          <span>Update v{update.version} available.</span>
+          <span>{t('Update v{version} available.', { version: update.version })}</span>
           <div className={styles.updateBannerActions}>
             <button
               type="button"
@@ -46,30 +47,30 @@ export function UpdateBanner() {
                 window.electronAPI?.downloadUpdate?.()
               }}
             >
-              Download Now
+              {t('Download Now')}
             </button>
             <button
               type="button"
               className="secondary-btn"
               onClick={() => setDismissed(true)}
             >
-              Later
+              {t('Later')}
             </button>
           </div>
         </>
       )}
       {update.phase === 'downloading' && (
-        <span>Downloading update… {progress}%</span>
+        <span>{t('Downloading update… {progress}%', { progress })}</span>
       )}
       {update.phase === 'ready' && (
         <>
-          <span>Update ready to install.</span>
+          <span>{t('Update ready to install.')}</span>
           <button
             type="button"
             className="secondary-btn"
             onClick={() => window.electronAPI?.installUpdate?.()}
           >
-            Restart Now
+            {t('Restart Now')}
           </button>
         </>
       )}

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import styles from './Keymap.module.css'
 
 type SpecialOption = { value: string; label: string; disabled?: boolean }
@@ -49,8 +50,8 @@ export function BindingRow({
   modifierValue,
   onModifierChange,
 }: BindingRowProps) {
-  const buttonLabel = isCapturing ? captureLabel : displayValue || 'Click to set binding'
-  const clearLabel = isManual ? 'Remove Row' : 'Clear'
+  const buttonLabel = isCapturing ? captureLabel : displayValue || t('Click to set binding')
+  const clearLabel = isManual ? t('Remove Row') : t('Clear')
   const handleClear = () => {
     onClear()
     if (isManual) {
@@ -61,16 +62,16 @@ export function BindingRow({
     <div className={styles.bindingRow}>
       {showHeader && (
         <div className={styles.bindingRowHeader}>
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </div>
       )}
       {modifierOptions && modifierOptions.length > 0 && (
         <div className={styles.rowModifierSelect} data-capture-ignore="true">
-          <label>{modifierLabel ?? 'Modifier button'}</label>
+          <label>{t(modifierLabel ?? 'Modifier button')}</label>
           <select className="app-select" value={modifierValue ?? ''} onChange={(event) => onModifierChange?.(event.target.value)}>
             {modifierOptions.map(option => (
               <option key={option.value} value={option.value} disabled={option.disabled}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
@@ -83,10 +84,10 @@ export function BindingRow({
             value={specialValue ?? ''}
             onChange={(event) => onSpecialChange?.(event.target.value)}
           >
-            <option value="">Special Binds</option>
+            <option value="">{t('Special Binds')}</option>
             {specialOptions.map(option => (
               <option key={option.value || 'placeholder'} value={option.value} disabled={option.disabled}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
@@ -111,7 +112,7 @@ export function BindingRow({
         </button>
         {isCapturing && (
           <button type="button" className="link-btn" onClick={onCancelCapture} data-capture-ignore="true">
-            Cancel
+            {t('Cancel')}
           </button>
         )}
       </div>

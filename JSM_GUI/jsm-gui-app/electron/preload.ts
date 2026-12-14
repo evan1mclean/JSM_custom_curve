@@ -24,6 +24,9 @@ const electronAPI = {
   getBackendChoice: () => ipcRenderer.invoke('get-backend-choice'),
   setBackendChoice: (choice: 'SDL' | 'legacy') => ipcRenderer.invoke('set-backend-choice', choice),
   openExternal: (url: string) => ipcRenderer.invoke('open-external', url),
+  refreshDevices: () => ipcRenderer.invoke('refresh-devices'),
+  openConfigFolder: () => ipcRenderer.invoke('open-config-folder'),
+  getOsMouseSpeed: () => ipcRenderer.invoke('get-os-mouse-speed'),
 }
 
 const telemetryListeners = new Set<(payload: unknown) => void>()

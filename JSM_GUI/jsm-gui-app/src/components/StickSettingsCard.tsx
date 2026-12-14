@@ -1,5 +1,8 @@
-import { ReactNode, useEffect, useRef, useState } from 'react'
+import { ReactNode } from 'react'
 import { STICK_MODE_VALUES, formatStickModeLabel } from '../constants/sticks'
+import { t } from '../i18n'
+import { HelpTip } from './HelpTip'
+import { NumberField } from './NumberField'
 import styles from './Sticks.module.css'
 
 type StickSettingsCardProps = {
@@ -23,52 +26,6 @@ const clamp = (value: number) => {
   return Math.min(1, Math.max(0, value))
 }
 
-function useDeadzoneDraft(propValue: string, onChange: (value: string) => void, min = 0, max = 1) {
-  const [draft, setDraft] = useState(propValue)
-  const focused = useRef(false)
-
-  useEffect(() => {
-    if (!focused.current) setDraft(propValue)
-  }, [propValue])
-
-  const handleChange = (raw: string) => {
-    const trimmed = raw.trim()
-    if (!trimmed) {
-      setDraft('')
-      onChange('')
-      return
-    }
-    // Allow partial decimals while typing without flushing to config
-    if (trimmed.endsWith('.') || trimmed.endsWith('-')) {
-      setDraft(raw)
-      return
-    }
-    const numeric = Number(trimmed)
-    if (!Number.isNaN(numeric)) {
-      // Clamp here so the draft always matches what gets written to config
-      const clamped = String(Math.max(min, Math.min(max, numeric)))
-      setDraft(clamped)
-      onChange(clamped)
-    }
-  }
-
-  const handleBlur = () => {
-    focused.current = false
-    const trimmed = draft.trim()
-    if (!trimmed) {
-      onChange('')
-      setDraft('')
-    } else if (trimmed.endsWith('.') || Number.isNaN(Number(trimmed))) {
-      // Revert incomplete/invalid input to the last known prop value
-      setDraft(propValue)
-    } else {
-      onChange(draft)
-    }
-  }
-
-  return { draft, handleChange, handleFocus: () => { focused.current = true }, handleBlur }
-}
-
 export function StickSettingsCard({
   title,
   innerValue,
@@ -84,9 +41,6 @@ export function StickSettingsCard({
   onOuterChange,
   modeExtras,
 }: StickSettingsCardProps) {
-  const inner = useDeadzoneDraft(innerValue, onInnerChange)
-  const outer = useDeadzoneDraft(outerValue, onOuterChange)
-
   const resolvedInner = clamp(parseFloat(innerValue || defaultInner))
   const resolvedOuter = clamp(parseFloat(outerValue || defaultOuter))
 
@@ -94,48 +48,57 @@ export function StickSettingsCard({
 
   return (
     <div className={styles.stickModeCard} data-capture-ignore="true">
-      <h3>{title}</h3>
+      <h3>{t(title)}</h3>
       <label>
-        Stick mode
+        <div className="label-row">
+          <span>{t('Stick mode')}</span>
+          <HelpTip id="stickMode" />
+        </div>
         <select
           className="app-select"
           value={modeValue}
           onChange={(event) => onModeChange(event.target.value)}
           disabled={disabled}
         >
-          <option value="">Default ({formatStickModeLabel('NO_MOUSE')})</option>
+          <option value="">{t('Default ({value})', { value: t(formatStickModeLabel('NO_MOUSE')) })}</option>
           {selectableStickModes.map(mode => (
             <option key={mode} value={mode}>
-              {formatStickModeLabel(mode)}
+              {t(formatStickModeLabel(mode))}
             </option>
           ))}
         </select>
       </label>
       <label>
-        Ring mode
+        <div className="label-row">
+          <span>{t('Ring mode')}</span>
+          <HelpTip id="ringMode" />
+        </div>
         <select
           className="app-select"
           value={ringValue}
           onChange={(event) => onRingChange(event.target.value)}
           disabled={disabled}
         >
-          <option value="">Default (OUTER)</option>
-          <option value="INNER">Inner</option>
-          <option value="OUTER">Outer</option>
+          <option value="">{t('Default (OUTER)')}</option>
+          <option value="INNER">{t('Inner')}</option>
+          <option value="OUTER">{t('Outer')}</option>
         </select>
       </label>
       <label>
-        Inner deadzone {innerValue ? '' : `(default ${defaultInner})`}
-        <input
-          type="number"
+        <div className="label-row">
+          <span>
+            {t('Inner deadzone')}
+            {innerValue ? '' : t('(default {value})', { value: defaultInner })}
+          </span>
+          <HelpTip id="innerDeadzone" />
+        </div>
+        <NumberField
           step="0.01"
           min="0"
           max="1"
-          value={inner.draft}
+          value={innerValue}
           placeholder={defaultInner}
-          onChange={(event) => inner.handleChange(event.target.value)}
-          onFocus={inner.handleFocus}
-          onBlur={inner.handleBlur}
+          onChange={onInnerChange}
           disabled={disabled}
         />
         <input
@@ -149,17 +112,20 @@ export function StickSettingsCard({
         />
       </label>
       <label>
-        Outer deadzone {outerValue ? '' : `(default ${defaultOuter})`}
-        <input
-          type="number"
+        <div className="label-row">
+          <span>
+            {t('Outer deadzone')}
+            {outerValue ? '' : t('(default {value})', { value: defaultOuter })}
+          </span>
+          <HelpTip id="outerDeadzone" />
+        </div>
+        <NumberField
           step="0.01"
           min="0"
           max="1"
-          value={outer.draft}
+          value={outerValue}
           placeholder={defaultOuter}
-          onChange={(event) => outer.handleChange(event.target.value)}
-          onFocus={outer.handleFocus}
-          onBlur={outer.handleBlur}
+          onChange={onOuterChange}
           disabled={disabled}
         />
         <input
