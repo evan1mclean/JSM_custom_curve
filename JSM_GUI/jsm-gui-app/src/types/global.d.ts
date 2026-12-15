@@ -24,6 +24,9 @@ declare interface Window {
     getBackendChoice?: () => Promise<'SDL' | 'legacy'>
     setBackendChoice?: (choice: 'SDL' | 'legacy') => Promise<{ success: boolean; backend: 'SDL' | 'legacy' }>
     openExternal?: (url: string) => Promise<void>
+    refreshDevices?: () => Promise<{ success: boolean; calibrated?: boolean }>
+    openConfigFolder?: () => Promise<{ success: boolean; path?: string; error?: string }>
+    getOsMouseSpeed?: () => Promise<{ success: boolean; registryValue?: number; multiplier?: number; outputFactor?: number; error?: string }>
     onUpdateAvailable?: (callback: (version: string) => void) => () => void
     onUpdateDownloaded?: (callback: () => void) => () => void
     onUpdateDownloadProgress?: (callback: (percent: number) => void) => () => void

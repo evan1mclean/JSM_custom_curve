@@ -1,4 +1,7 @@
 import { SensitivityValues } from '../utils/keymap'
+import { t } from '../i18n'
+import { HelpTip } from './HelpTip'
+import { NumberField } from './NumberField'
 
 type AccelSensFormProps = {
   sensitivity: SensitivityValues
@@ -35,6 +38,7 @@ export function AccelSensForm({
   onMaxSensYChange,
   onRollContributionChange,
 }: AccelSensFormProps) {
+  // ACCEL_CURVE values (LINEAR/NATURAL/…) are JSM arguments — never translated.
   const curveValue = (sensitivity.accelCurve ?? 'LINEAR').toUpperCase()
   const isNatural = curveValue === 'NATURAL'
   const isPower = curveValue === 'POWER'
@@ -57,58 +61,73 @@ export function AccelSensForm({
   const maxSensYRange = sensitivity.maxSensY ?? 0
   const showRollContribution = sensitivity.gyroSpace?.trim().toUpperCase() === 'YAW_PLUS_ROLL'
 
-  const selectAllOnFocus = (event: React.FocusEvent<HTMLInputElement>) => {
-    event.target.select()
-  }
   return (
     <>
       <div className="flex-inputs">
         <label>
-          Acceleration curve
+          <div className="label-row">
+            <span>{t('Acceleration curve')}</span>
+            <HelpTip id="accelCurve" />
+          </div>
           <select value={curveValue} onChange={(e) => onCurveChange(e.target.value)}>
-            <option value="LINEAR">Linear</option>
-            <option value="NATURAL">Natural</option>
-            <option value="POWER">Power</option>
-            <option value="SIGMOID">Sigmoid</option>
-            <option value="QUADRATIC">Quadratic</option>
-            <option value="JUMP">Jump</option>
+            <option value="LINEAR">{t('Linear')}</option>
+            <option value="NATURAL">{t('Natural')}</option>
+            <option value="POWER">{t('Power')}</option>
+            <option value="SIGMOID">{t('Sigmoid')}</option>
+            <option value="QUADRATIC">{t('Quadratic')}</option>
+            <option value="JUMP">{t('Jump')}</option>
           </select>
         </label>
       </div>
       <div className="flex-inputs">
         <label>
-          Min Sens (X)
-          <input type="number" step="0.1" min="0" value={minSensXValue} onChange={(e) => onMinSensXChange(e.target.value)} />
+          <div className="label-row">
+            <span>{t('Min Sens (X)')}</span>
+            <HelpTip id="sensitivityRange" />
+          </div>
+          <NumberField step="0.1" min="0" value={minSensXValue} onChange={(value) => onMinSensXChange(value)} />
           <input type="range" min="0" max="30" step="0.1" value={minSensXRange} onChange={(e) => onMinSensXChange(e.target.value)} />
         </label>
         <label>
-          Min Sens (Y)
-          <input type="number" step="0.1" min="0" value={minSensYValue} onChange={(e) => onMinSensYChange(e.target.value)} />
+          <div className="label-row">
+            <span>{t('Min Sens (Y)')}</span>
+            <HelpTip id="sensitivityRange" />
+          </div>
+          <NumberField step="0.1" min="0" value={minSensYValue} onChange={(value) => onMinSensYChange(value)} />
           <input type="range" min="0" max="30" step="0.1" value={minSensYRange} onChange={(e) => onMinSensYChange(e.target.value)} />
         </label>
+      </div>
+      <div className="flex-inputs">
         <label>
-          Max Sens (X)
-          <input type="number" step="0.1" min="0" value={maxSensXValue} onChange={(e) => onMaxSensXChange(e.target.value)} />
+          <div className="label-row">
+            <span>{t('Max Sens (X)')}</span>
+            <HelpTip id="sensitivityRange" />
+          </div>
+          <NumberField step="0.1" min="0" value={maxSensXValue} onChange={(value) => onMaxSensXChange(value)} />
           <input type="range" min="0" max="30" step="0.1" value={maxSensXRange} onChange={(e) => onMaxSensXChange(e.target.value)} />
         </label>
         <label>
-          Max Sens (Y)
-          <input type="number" step="0.1" min="0" value={maxSensYValue} onChange={(e) => onMaxSensYChange(e.target.value)} />
+          <div className="label-row">
+            <span>{t('Max Sens (Y)')}</span>
+            <HelpTip id="sensitivityRange" />
+          </div>
+          <NumberField step="0.1" min="0" value={maxSensYValue} onChange={(value) => onMaxSensYChange(value)} />
           <input type="range" min="0" max="30" step="0.1" value={maxSensYRange} onChange={(e) => onMaxSensYChange(e.target.value)} />
         </label>
       </div>
       {showRollContribution && (
         <div className="flex-inputs">
           <label>
-            Roll Contribution (%)
-            <input
-              type="number"
+            <div className="label-row">
+              <span>{t('Roll Contribution (%)')}</span>
+              <HelpTip id="rollContribution" />
+            </div>
+            <NumberField
               step="1"
               min="-100"
               max="100"
               value={sensitivity.rollContribution ?? ''}
-              onChange={(e) => onRollContributionChange(e.target.value)}
-              onFocus={selectAllOnFocus}
+              onChange={(value) => onRollContributionChange(value)}
             />
             <input
               type="range"
@@ -123,20 +142,25 @@ export function AccelSensForm({
       )}
       <div className="flex-inputs">
         <label>
-          Min Threshold
-          <input type="number" step="1" min="0" value={sensitivity.minThreshold ?? ''} onChange={(e) => onMinThresholdChange(e.target.value)} />
+          <div className="label-row">
+            <span>{t('Min Threshold')}</span>
+            <HelpTip id="minThreshold" />
+          </div>
+          <NumberField step="1" min="0" value={sensitivity.minThreshold ?? ''} onChange={(value) => onMinThresholdChange(value)} />
           <input type="range" min="0" max="500" step="1" value={sensitivity.minThreshold ?? 0} onChange={(e) => onMinThresholdChange(e.target.value)} />
         </label>
         {isNatural ? (
           <label>
-            Natural midpoint (vHalf)
-            <input
-              type="number"
+            <div className="label-row">
+              <span>{t('Natural midpoint (vHalf)')}</span>
+              <HelpTip id="naturalVHalf" />
+            </div>
+            <NumberField
               step="1"
               min="0"
               value={vHalfValue}
-              onChange={(e) => onNaturalVHalfChange(e.target.value)}
-              placeholder="deg/sec"
+              onChange={(value) => onNaturalVHalfChange(value)}
+              placeholder={t('deg/sec')}
             />
             <input
               type="range"
@@ -150,14 +174,16 @@ export function AccelSensForm({
         ) : isSigmoid ? (
           <>
             <label>
-              Sigmoid midpoint (vMid)
-              <input
-                type="number"
+              <div className="label-row">
+                <span>{t('Sigmoid midpoint (vMid)')}</span>
+                <HelpTip id="sigmoidMid" />
+              </div>
+              <NumberField
                 step="1"
                 min="0"
                 value={sigmoidMidValue}
-                onChange={(e) => onSigmoidMidChange(e.target.value)}
-                placeholder="deg/sec"
+                onChange={(value) => onSigmoidMidChange(value)}
+                placeholder={t('deg/sec')}
               />
               <input
                 type="range"
@@ -169,13 +195,15 @@ export function AccelSensForm({
               />
             </label>
             <label>
-              Sigmoid width
-              <input
-                type="number"
+              <div className="label-row">
+                <span>{t('Sigmoid width')}</span>
+                <HelpTip id="sigmoidWidth" />
+              </div>
+              <NumberField
                 step="0.1"
                 min="0"
                 value={sigmoidWidthValue}
-                onChange={(e) => onSigmoidWidthChange(e.target.value)}
+                onChange={(value) => onSigmoidWidthChange(value)}
               />
               <input
                 type="range"
@@ -190,13 +218,15 @@ export function AccelSensForm({
         ) : isJump ? (
           <>
             <label>
-              Jump tau (smoothness)
-              <input
-                type="number"
+              <div className="label-row">
+                <span>{t('Jump tau (smoothness)')}</span>
+                <HelpTip id="jumpTau" />
+              </div>
+              <NumberField
                 step="0.1"
                 min="0"
                 value={jumpTauValue}
-                onChange={(e) => onJumpTauChange(e.target.value)}
+                onChange={(value) => onJumpTauChange(value)}
               />
               <input
                 type="range"
@@ -208,22 +238,24 @@ export function AccelSensForm({
               />
             </label>
             <label>
-              Max Threshold (jump point)
-              <input type="number" step="1" min="0" value={sensitivity.maxThreshold ?? ''} onChange={(e) => onMaxThresholdChange(e.target.value)} />
+              {t('Max Threshold (jump point)')}
+              <NumberField step="1" min="0" value={sensitivity.maxThreshold ?? ''} onChange={(value) => onMaxThresholdChange(value)} />
               <input type="range" min="0" max="500" step="1" value={sensitivity.maxThreshold ?? 0} onChange={(e) => onMaxThresholdChange(e.target.value)} />
             </label>
           </>
         ) : isPower ? (
           <>
             <label>
-              Power vRef
-              <input
-                type="number"
+              <div className="label-row">
+                <span>{t('Power vRef')}</span>
+                <HelpTip id="powerVRef" />
+              </div>
+              <NumberField
                 step="1"
                 min="0"
                 value={powerVRefValue}
-                onChange={(e) => onPowerVRefChange(e.target.value)}
-                placeholder="deg/sec"
+                onChange={(value) => onPowerVRefChange(value)}
+                placeholder={t('deg/sec')}
               />
               <input
                 type="range"
@@ -235,13 +267,15 @@ export function AccelSensForm({
               />
             </label>
             <label>
-              Power exponent
-              <input
-                type="number"
+              <div className="label-row">
+                <span>{t('Power exponent')}</span>
+                <HelpTip id="powerExponent" />
+              </div>
+              <NumberField
                 step="0.1"
                 min="0"
                 value={powerExponentValue}
-                onChange={(e) => onPowerExponentChange(e.target.value)}
+                onChange={(value) => onPowerExponentChange(value)}
               />
               <input
                 type="range"
@@ -255,8 +289,11 @@ export function AccelSensForm({
           </>
         ) : (
           <label>
-            Max Threshold
-            <input type="number" step="1" min="0" value={sensitivity.maxThreshold ?? ''} onChange={(e) => onMaxThresholdChange(e.target.value)} />
+            <div className="label-row">
+              <span>{t('Max Threshold')}</span>
+              <HelpTip id="maxThreshold" />
+            </div>
+            <NumberField step="1" min="0" value={sensitivity.maxThreshold ?? ''} onChange={(value) => onMaxThresholdChange(value)} />
             <input type="range" min="0" max="500" step="1" value={sensitivity.maxThreshold ?? 0} onChange={(e) => onMaxThresholdChange(e.target.value)} />
           </label>
         )}

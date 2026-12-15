@@ -3,7 +3,10 @@ import { SensitivityValues } from '../utils/keymap'
 import { TelemetryBanner } from './TelemetryBanner'
 import telemetryStyles from './Telemetry.module.css'
 import { SectionActions } from './SectionActions'
-import { LOCK_MESSAGE } from '../constants/messages'
+import { getLockMessage } from '../constants/messages'
+import { t } from '../i18n'
+import { HelpTip } from './HelpTip'
+import { NumberField } from './NumberField'
 
 type NoiseSteadyingControlsProps = {
   sensitivity: SensitivityValues
@@ -39,7 +42,7 @@ export function NoiseSteadyingControls({
   statusMessage,
   onApply,
   onCancel,
-  lockMessage = LOCK_MESSAGE,
+  lockMessage = getLockMessage(),
   onCutoffSpeedChange,
   onCutoffRecoveryChange,
   onSmoothTimeChange,
@@ -62,10 +65,9 @@ export function NoiseSteadyingControls({
       lockMessage={lockMessage}
     >
       <div className="section-header">
-        <h2 className="section-title">Noise & Steadying</h2>
+        <h2 className="section-title">{t('Noise & Steadying')}</h2>
         <p className="section-caption compact">
-          Increase deadzone/steadying to damp the live gyro noise shown below; higher values reduce tiny movements when the
-          controller is at rest.
+          {t('Increase deadzone/steadying to damp the live gyro noise shown below; higher values reduce tiny movements when the controller is at rest.')}
         </p>
       </div>
       <div className={telemetryStyles.telemetryInline}>
@@ -73,13 +75,15 @@ export function NoiseSteadyingControls({
       </div>
       <div className="flex-inputs">
         <label>
-          Deadzone (°/s)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('Deadzone (°/s)')}</span>
+            <HelpTip id="deadzone" />
+          </div>
+          <NumberField
             step="0.01"
             min="0"
             value={sensitivity.cutoffSpeed ?? ''}
-            onChange={(e) => onCutoffSpeedChange(e.target.value)}
+            onChange={(value) => onCutoffSpeedChange(value)}
           />
           <input
             type="range"
@@ -91,13 +95,15 @@ export function NoiseSteadyingControls({
           />
         </label>
         <label>
-          Steadying (°/s)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('Steadying (°/s)')}</span>
+            <HelpTip id="steadying" />
+          </div>
+          <NumberField
             step="0.01"
             min="0"
             value={sensitivity.cutoffRecovery ?? ''}
-            onChange={(e) => onCutoffRecoveryChange(e.target.value)}
+            onChange={(value) => onCutoffRecoveryChange(value)}
           />
           <input
             type="range"
@@ -111,13 +117,15 @@ export function NoiseSteadyingControls({
       </div>
       <div className="flex-inputs">
         <label>
-          Gyro Smooth Time (sec)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('Gyro Smooth Time (sec)')}</span>
+            <HelpTip id="smoothTime" />
+          </div>
+          <NumberField
             step="0.001"
             min="0"
             value={sensitivity.smoothTime ?? ''}
-            onChange={(e) => onSmoothTimeChange(e.target.value)}
+            onChange={(value) => onSmoothTimeChange(value)}
           />
           <input
             type="range"
@@ -129,13 +137,15 @@ export function NoiseSteadyingControls({
           />
         </label>
         <label>
-          Gyro Smooth Threshold (RWS)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('Gyro Smooth Threshold (RWS)')}</span>
+            <HelpTip id="smoothThreshold" />
+          </div>
+          <NumberField
             step="1"
             min="0"
             value={sensitivity.smoothThreshold ?? ''}
-            onChange={(e) => onSmoothThresholdChange(e.target.value)}
+            onChange={(value) => onSmoothThresholdChange(value)}
           />
           <input
             type="range"
@@ -149,36 +159,44 @@ export function NoiseSteadyingControls({
       </div>
       <div className="flex-inputs">
         <label>
-          Gyro Smoothing Decay
+          <div className="label-row">
+            <span>{t('Gyro Smoothing Decay')}</span>
+            <HelpTip id="smoothingDecay" />
+          </div>
           <select
             value={sensitivity.smoothingDecay ?? 'OFF'}
             onChange={(e) => onSmoothingDecayChange(e.target.value)}
           >
-            <option value="OFF">Off</option>
-            <option value="ON">On</option>
+            <option value="OFF">{t('Off')}</option>
+            <option value="ON">{t('On')}</option>
           </select>
         </label>
         <label>
-          One Euro Filter
+          <div className="label-row">
+            <span>{t('One Euro Filter')}</span>
+            <HelpTip id="oneEuro" />
+          </div>
           <select
             value={sensitivity.oneEuroFilter ? 'ON' : 'OFF'}
             onChange={(e) => onOneEuroFilterChange(e.target.value)}
           >
-            <option value="OFF">Off</option>
-            <option value="ON">On</option>
+            <option value="OFF">{t('Off')}</option>
+            <option value="ON">{t('On')}</option>
           </select>
         </label>
       </div>
       {sensitivity.oneEuroFilter && (
       <div className="flex-inputs">
         <label>
-          One Euro Min Cutoff (default 6.0)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('One Euro Min Cutoff (default 6.0)')}</span>
+            <HelpTip id="oneEuroMinCutoff" />
+          </div>
+          <NumberField
             step="0.1"
             min="0"
             value={sensitivity.oneEuroMinCutoff ?? ''}
-            onChange={(e) => onOneEuroMinCutoffChange(e.target.value)}
+            onChange={(value) => onOneEuroMinCutoffChange(value)}
           />
           <input
             type="range"
@@ -190,13 +208,15 @@ export function NoiseSteadyingControls({
           />
         </label>
         <label>
-          One Euro Speed Coeff (default 0.3)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('One Euro Speed Coeff (default 0.3)')}</span>
+            <HelpTip id="oneEuroSpeed" />
+          </div>
+          <NumberField
             step="0.01"
             min="0"
             value={sensitivity.oneEuroSpeedCoeff ?? ''}
-            onChange={(e) => onOneEuroSpeedCoeffChange(e.target.value)}
+            onChange={(value) => onOneEuroSpeedCoeffChange(value)}
           />
           <input
             type="range"
@@ -211,14 +231,16 @@ export function NoiseSteadyingControls({
       )}
       <div className="flex-inputs">
         <label>
-          Angle Snapping (degrees)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('Angle Snapping (degrees)')}</span>
+            <HelpTip id="angleSnap" />
+          </div>
+          <NumberField
             step="0.1"
             min="0"
             max="45"
             value={sensitivity.angleSnap ?? ''}
-            onChange={(e) => onAngleSnapChange(e.target.value)}
+            onChange={(value) => onAngleSnapChange(value)}
           />
           <input
             type="range"
@@ -230,26 +252,31 @@ export function NoiseSteadyingControls({
           />
         </label>
         <label>
-          Ease Angle Snapping
+          <div className="label-row">
+            <span>{t('Ease Angle Snapping')}</span>
+            <HelpTip id="angleSnapEase" />
+          </div>
           <select
             value={sensitivity.angleSnapEase ?? 'OFF'}
             onChange={(e) => onAngleSnapSmoothChange(e.target.value)}
           >
-            <option value="OFF">Off</option>
-            <option value="ON">On</option>
+            <option value="OFF">{t('Off')}</option>
+            <option value="ON">{t('On')}</option>
           </select>
         </label>
       </div>
       <div className="flex-inputs">
         <label>
-          Decel Brake Strength
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('Decel Brake Strength')}</span>
+            <HelpTip id="decelBrake" />
+          </div>
+          <NumberField
             step="0.01"
             min="0"
             max="1"
             value={sensitivity.decelBrakeStrength ?? ''}
-            onChange={(e) => onDecelBrakeStrengthChange(e.target.value)}
+            onChange={(value) => onDecelBrakeStrengthChange(value)}
           />
           <input
             type="range"
@@ -261,14 +288,16 @@ export function NoiseSteadyingControls({
           />
         </label>
         <label>
-          Decel Brake Threshold (°/s)
-          <input
-            type="number"
+          <div className="label-row">
+            <span>{t('Decel Brake Threshold (°/s)')}</span>
+            <HelpTip id="decelBrakeThreshold" />
+          </div>
+          <NumberField
             step="0.1"
             min="1"
             max="60"
             value={sensitivity.decelBrakeThreshold ?? ''}
-            onChange={(e) => onDecelBrakeThresholdChange(e.target.value)}
+            onChange={(value) => onDecelBrakeThresholdChange(value)}
           />
           <input
             type="range"

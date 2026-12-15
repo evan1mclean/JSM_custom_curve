@@ -1,3 +1,10 @@
+import { t } from '../i18n'
+
+/**
+ * Display names for the controller types reported by JSM. Hardware model names
+ * (Joy-Con, DualSense, …) are product names and stay in English; only the
+ * fallback label is translated.
+ */
 export const controllerLabel = (type?: number) => {
   switch (type) {
     case 1:
@@ -17,7 +24,7 @@ export const controllerLabel = (type?: number) => {
     case 8:
       return 'Xbox Series'
     default:
-      return 'Unknown'
+      return t('Unknown')
   }
 }
 

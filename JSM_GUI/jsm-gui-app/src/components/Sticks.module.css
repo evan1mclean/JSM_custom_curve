@@ -1,4 +1,4 @@
-.stickModeCard {
+﻿.stickModeCard {
   border: 1px solid var(--border-1);
   border-radius: 12px;
   padding: 1rem;
@@ -21,7 +21,7 @@
   font-size: 0.95rem;
 }
 
-.stickModeCard input[type='number'] {
+.stickModeCard input[type='number'],\n.stickModeCard input[data-number-field] {
   margin-top: 0.35rem;
   border-radius: 999px;
   border: 1px solid var(--border-1);

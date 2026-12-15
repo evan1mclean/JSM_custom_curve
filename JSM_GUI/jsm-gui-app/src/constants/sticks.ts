@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 export const STICK_MODE_VALUES = [
   'NO_MOUSE',
   'AIM',
@@ -13,17 +15,45 @@ export const STICK_MODE_VALUES = [
 
 export type StickMode = (typeof STICK_MODE_VALUES)[number]
 
+/**
+ * Display labels for the stick-mode dropdown.
+ *
+ * The English strings are the i18n keys, and each one is resolved through `t()`
+ * on every read (getters) so switching the interface language updates the
+ * labels without reloading the window. The mode tokens themselves are JSM
+ * protocol values and are never translated.
+ */
 export const STICK_MODE_LABELS: Record<StickMode, string> = {
-  NO_MOUSE: 'No Mouse',
-  AIM: 'Aim',
-  FLICK: 'Flick Stick',
-  FLICK_ONLY: 'Flick Only',
-  ROTATE_ONLY: 'Rotate Only',
-  MOUSE_AREA: 'Mouse Area',
-  SCROLL_WHEEL: 'Scroll Wheel',
-  HYBRID_AIM: 'Hybrid Aim',
-  INNER_RING: 'Inner Ring',
-  OUTER_RING: 'Outer Ring',
+  get NO_MOUSE() {
+    return t('No Mouse')
+  },
+  get AIM() {
+    return t('Aim')
+  },
+  get FLICK() {
+    return t('Flick Stick')
+  },
+  get FLICK_ONLY() {
+    return t('Flick Only')
+  },
+  get ROTATE_ONLY() {
+    return t('Rotate Only')
+  },
+  get MOUSE_AREA() {
+    return t('Mouse Area')
+  },
+  get SCROLL_WHEEL() {
+    return t('Scroll Wheel')
+  },
+  get HYBRID_AIM() {
+    return t('Hybrid Aim')
+  },
+  get INNER_RING() {
+    return t('Inner Ring')
+  },
+  get OUTER_RING() {
+    return t('Outer Ring')
+  },
 }
 
 export const formatStickModeLabel = (mode: string) => {

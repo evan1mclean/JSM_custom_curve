@@ -11,6 +11,7 @@ type ConfigEditorProps = {
 
 import { Card } from './Card'
 import { SectionActions } from './SectionActions'
+import { getPendingMessage } from '../constants/messages'
 import styles from './ConfigEditor.module.css'
 
 export function ConfigEditor({
@@ -36,7 +37,7 @@ export function ConfigEditor({
         onApply={onApply}
         onCancel={onCancel}
         applyDisabled={disabled}
-        pendingMessage="Pending changes — click Apply to send to JoyShockMapper."
+        pendingMessage={getPendingMessage()}
       />
     </Card>
   )

@@ -155,6 +155,32 @@ input[type=number] {
   -moz-appearance: textfield;
 }
 
+/* Shared numeric input (components/NumberField.tsx). It deliberately renders
+   type="text" so intermediate values such as "0." or "-" are not swallowed by
+   the browser; the data attribute keeps the styling of former number inputs. */
+input[data-number-field] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-1);
+  background: var(--bg-input);
+  color: var(--text-strong);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[data-number-field]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  outline: none;
+}
+
+input[data-number-field]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .flex-inputs input[type=range] {
   margin-top: 0.4rem;
   accent-color: var(--accent);

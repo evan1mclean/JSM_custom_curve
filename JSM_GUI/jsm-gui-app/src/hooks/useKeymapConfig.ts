@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { getKeymapValue } from '../utils/keymap'
+import { getKeymapValue, updateKeymapEntry } from '../utils/keymap'
 import { keyName } from '../constants/configKeys'
 import { useSensitivityConfig } from './useSensitivityConfig'
 import { useTouchpadConfig } from './useTouchpadConfig'
@@ -24,7 +24,18 @@ export function useKeymapConfig() {
       .map(token => token.toLowerCase())
   }, [configText])
 
+  // JSM hotplugs new controllers by default; `AUTOCONNECT=OFF` disables it.
+  const autoConnect = useMemo(() => {
+    const raw = getKeymapValue(configText, 'AUTOCONNECT')
+    return !raw || raw.trim().toUpperCase() !== 'OFF'
+  }, [configText])
+
+  const handleAutoConnectChange = (enabled: boolean) => {
+    setConfigText(prev => updateKeymapEntry(prev, 'AUTOCONNECT', [enabled ? 'ON' : 'OFF']))
+  }
+
   const hasPendingChanges = configText !== appliedConfig || sensitivityConfig.hasPendingSensitivityChanges
+
   const handleCancel = () => {
     sensitivityConfig.resetPendingSensitivityChanges()
     setConfigText(appliedConfig)
@@ -132,6 +143,8 @@ export function useKeymapConfig() {
     handleStickAccelerationRateChange: stickConfig.handleStickAccelerationRateChange,
     handleStickAccelerationCapChange: stickConfig.handleStickAccelerationCapChange,
     handleToggleIgnoreGyroDevice: stickConfig.handleToggleIgnoreGyroDevice,
+    autoConnect,
+    handleAutoConnectChange,
     scrollSensValue: stickConfig.scrollSensValue,
     handleScrollSensChange: stickConfig.handleScrollSensChange,
     // Bindings slice

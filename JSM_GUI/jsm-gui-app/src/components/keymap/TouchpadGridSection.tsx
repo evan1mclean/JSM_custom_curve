@@ -2,6 +2,7 @@ import { ReactNode } from 'react'
 import { KeymapSection } from '../KeymapSection'
 import { SectionActions } from '../SectionActions'
 import { type ButtonDefinition } from '../../keymap/schema'
+import { t } from '../../i18n'
 import styles from './Touchpad.module.css'
 import keymapStyles from '../Keymap.module.css'
 
@@ -31,8 +32,8 @@ export function TouchpadGridSection({
   return (
     <>
       <KeymapSection
-        title="Touchpad grid"
-        description="This preview mirrors the touchpad. Configure each region using the rows below."
+        title={t('Touchpad grid')}
+        description={t('This preview mirrors the touchpad. Configure each region using the rows below.')}
       >
         <div className={styles.touchpadGridPreview} style={{ gridTemplateColumns: `repeat(${gridColumns}, 1fr)` }}>
           {Array.from({ length: gridCells }).map((_, index) => {
@@ -42,7 +43,7 @@ export function TouchpadGridSection({
               <div className={styles.touchpadGridCell} key={`cell-${index}`}>
                 <span>T{index + 1}</span>
                 <small>
-                  Row {rowIndex + 1}, Col {colIndex + 1}
+                  {t('Row {row}, Col {col}', { row: rowIndex + 1, col: colIndex + 1 })}
                 </small>
               </div>
             )

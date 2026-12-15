@@ -2,6 +2,7 @@ import { ReactNode } from 'react'
 import { StickSettingsCard } from '../StickSettingsCard'
 import { KeymapSection } from '../KeymapSection'
 import { SectionActions } from '../SectionActions'
+import { t } from '../../i18n'
 import keymapStyles from '../Keymap.module.css'
 
 type StickModesSectionProps = {
@@ -43,9 +44,12 @@ export function StickModesSection({
 }: StickModesSectionProps) {
   return (
     <>
-      <KeymapSection title="Left stick" description="Deadzone, mode, and ring settings for the left stick.">
+      <KeymapSection
+        title={t('Left stick')}
+        description={t('Deadzone, mode, and ring settings for the left stick.')}
+      >
         <StickSettingsCard
-          title="Left stick"
+          title={t('Left stick')}
           innerValue={leftDeadzone.inner}
           outerValue={leftDeadzone.outer}
           defaultInner={deadzoneDefaults.inner}
@@ -68,9 +72,12 @@ export function StickModesSection({
         onCancel={onCancel}
         applyDisabled={applyDisabled}
       />
-      <KeymapSection title="Right stick" description="Deadzone, mode, and ring settings for the right stick.">
+      <KeymapSection
+        title={t('Right stick')}
+        description={t('Deadzone, mode, and ring settings for the right stick.')}
+      >
         <StickSettingsCard
-          title="Right stick"
+          title={t('Right stick')}
           innerValue={rightDeadzone.inner}
           outerValue={rightDeadzone.outer}
           defaultInner={deadzoneDefaults.inner}

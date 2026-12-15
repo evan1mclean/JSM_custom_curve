@@ -3,10 +3,10 @@ import { getKeymapValue, removeKeymapEntry, updateKeymapEntry } from '../utils/k
 import { upsertFlagCommand } from '../utils/config'
 import { keyName } from '../constants/configKeys'
 import {
-  CALIBRATION_NO_RESPONSE,
-  CALIBRATION_PRESET_FAILED,
-  CALIBRATION_PRESET_LOADED,
   formatCalibrationRunFailed,
+  getCalibrationNoResponseMessage,
+  getCalibrationPresetFailedMessage,
+  getCalibrationPresetLoadedMessage,
 } from '../constants/messages'
 
 type UseCalibrationParams = {
@@ -50,7 +50,9 @@ export function useCalibration({ configText, counterOsMouseSpeedEnabled, sensiti
       if (result?.activeProfile) {
         setCalibrationRestorePath(result.activeProfile)
       }
-      setCalibrationLoadMessage(result?.success ? CALIBRATION_PRESET_LOADED : CALIBRATION_PRESET_FAILED)
+      setCalibrationLoadMessage(
+        result?.success ? getCalibrationPresetLoadedMessage() : getCalibrationPresetFailedMessage()
+      )
       const preset = await window.electronAPI?.readCalibrationPreset?.()
       if (preset?.success && preset.content !== undefined) {
         setCalibrationText(preset.content)
@@ -113,7 +115,7 @@ export function useCalibration({ configText, counterOsMouseSpeedEnabled, sensiti
       if (output.length > 0) {
         setCalibrationOutput(output)
       } else {
-        setCalibrationOutput(CALIBRATION_NO_RESPONSE)
+        setCalibrationOutput(getCalibrationNoResponseMessage())
       }
     } catch (err) {
       setCalibrationOutput(formatCalibrationRunFailed(err))

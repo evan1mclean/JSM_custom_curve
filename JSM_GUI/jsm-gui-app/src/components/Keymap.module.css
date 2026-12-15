@@ -1,4 +1,4 @@
-.keymapCardHeader {
+﻿.keymapCardHeader {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -220,7 +220,7 @@
   gap: 0.35rem;
 }
 
-.trackballInline input[type='number'] {
+.trackballInline input[type='number'],\n.trackballInline input[data-number-field] {
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
   border: 1px solid var(--border-1);
@@ -287,7 +287,7 @@
   gap: 0.5rem;
 }
 
-.globalControlInputGroup input[type='number'] {
+.globalControlInputGroup input[type='number'],\n.globalControlInputGroup input[data-number-field] {
   width: 5rem;
   padding: 0.45rem 0.75rem;
   border-radius: 8px;
@@ -299,7 +299,7 @@
   box-sizing: border-box;
 }
 
-.globalControlInputGroup input[type='number']:focus {
+.globalControlInputGroup input[type='number']:focus,\n.globalControlInputGroup input[data-number-field]:focus {
   border-color: #6a8bff;
   box-shadow: 0 0 0 1px rgba(106, 139, 255, 0.35);
   outline: none;

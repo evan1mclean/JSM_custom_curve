@@ -1,4 +1,5 @@
-import { PENDING_MESSAGE } from '../constants/messages'
+import { getPendingMessage } from '../constants/messages'
+import { t } from '../i18n'
 
 type SectionActionsProps = {
   className?: string
@@ -12,6 +13,10 @@ type SectionActionsProps = {
   pendingMessage?: string
 }
 
+/**
+ * Shared "Apply / Cancel / status" footer. Labels are translated at render time
+ * so switching language updates them without a reload.
+ */
 export function SectionActions({
   className = 'control-actions',
   hasPendingChanges,
@@ -19,23 +24,23 @@ export function SectionActions({
   onApply,
   onCancel,
   applyDisabled = false,
-  applyLabel = 'Apply Changes',
-  cancelLabel = 'Cancel',
-  pendingMessage = PENDING_MESSAGE,
+  applyLabel,
+  cancelLabel,
+  pendingMessage,
 }: SectionActionsProps) {
   return (
     <div className={className}>
       <button className="secondary-btn" onClick={onApply} disabled={applyDisabled}>
-        {applyLabel}
+        {applyLabel ?? t('Apply Changes')}
       </button>
       {hasPendingChanges ? (
         <>
           {onCancel && (
             <button className="secondary-btn" onClick={onCancel}>
-              {cancelLabel}
+              {cancelLabel ?? t('Cancel')}
             </button>
           )}
-          <span className="pill pill--warning">{pendingMessage}</span>
+          <span className="pill pill--warning">{pendingMessage ?? getPendingMessage()}</span>
         </>
       ) : statusMessage ? (
         <span className="pill pill--success">{statusMessage}</span>

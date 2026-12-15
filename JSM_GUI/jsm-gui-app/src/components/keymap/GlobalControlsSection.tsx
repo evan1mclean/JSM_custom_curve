@@ -1,6 +1,8 @@
 import { KeymapSection } from '../KeymapSection'
 import { SectionActions } from '../SectionActions'
+import { t } from '../../i18n'
 import keymapStyles from '../Keymap.module.css'
+import { NumberField } from '../NumberField'
 
 type GlobalControlsSectionProps = {
   holdPressTimeSeconds: number
@@ -53,39 +55,48 @@ export function GlobalControlsSection({
         <span className={keymapStyles.globalControlCaption}>{caption}</span>
       </div>
       <div className={keymapStyles.globalControlInputGroup}>
-        <input type="number" min="0" max="1" step="0.01" value={value} onChange={(event) => onChange(event.target.value)} />
-        <span className={keymapStyles.globalControlUnit}>seconds</span>
+        <NumberField min="0" max="1" step="0.01" value={value} onChange={(value) => onChange(value)} />
+        <span className={keymapStyles.globalControlUnit}>{t('seconds')}</span>
       </div>
     </div>
   )
 
   return (
     <>
-      <KeymapSection title="Global controls" description="Timing windows that apply whenever those binding types are in use.">
+      <KeymapSection
+        title={t('Global controls')}
+        description={t('Timing windows that apply whenever those binding types are in use.')}
+      >
         <div className={keymapStyles.globalControls}>
           {renderRow(
-            'Tap vs hold press threshold',
-            holdPressTimeIsCustom ? 'Custom HOLD_PRESS_TIME saved' : `Using default (${Math.round(holdPressTimeDefault * 1000)} ms)`,
+            t('Tap vs hold press threshold'),
+            holdPressTimeIsCustom
+              ? t('Custom HOLD_PRESS_TIME saved')
+              : t('Using default ({ms} ms)', { ms: Math.round(holdPressTimeDefault * 1000) }),
             holdPressTimeSeconds,
             onHoldPressTimeChange
           )}
           {renderRow(
-            'Double press window',
-            doublePressWindowIsCustom ? 'Custom DBL_PRESS_WINDOW saved' : `Using default (${Math.round(holdPressTimeDefault * 1000)} ms)`,
+            t('Double press window'),
+            doublePressWindowIsCustom
+              ? t('Custom DBL_PRESS_WINDOW saved')
+              : t('Using default ({ms} ms)', { ms: Math.round(holdPressTimeDefault * 1000) }),
             doublePressWindowSeconds,
             onDoublePressWindowChange
           )}
           {renderRow(
-            'Simultaneous press window',
-            simPressWindowIsCustom ? 'Custom SIM_PRESS_WINDOW saved' : `Using default (${Math.round(holdPressTimeDefault * 1000)} ms)`,
+            t('Simultaneous press window'),
+            simPressWindowIsCustom
+              ? t('Custom SIM_PRESS_WINDOW saved')
+              : t('Using default ({ms} ms)', { ms: Math.round(holdPressTimeDefault * 1000) }),
             simPressWindowSeconds,
             onSimPressWindowChange
           )}
           <div className={keymapStyles.globalControlRow} data-capture-ignore="true">
             <div className={keymapStyles.globalControlText}>
-              <span className={keymapStyles.globalControlTitle}>Light bar color</span>
+              <span className={keymapStyles.globalControlTitle}>{t('Light bar color')}</span>
               <span className={keymapStyles.globalControlCaption}>
-                {lightBarColor ? `LIGHT_BAR = x${lightBarColor.slice(1).toLowerCase()}` : 'Not set (using default)'}
+                {lightBarColor ? `LIGHT_BAR = x${lightBarColor.slice(1).toLowerCase()}` : t('Not set (using default)')}
               </span>
             </div>
             <div className={keymapStyles.globalControlInputGroup}>
@@ -101,7 +112,7 @@ export function GlobalControlsSection({
                   className={keymapStyles.lightBarClearBtn}
                   onClick={() => onLightBarChange(null)}
                 >
-                  Clear
+                  {t('Clear')}
                 </button>
               )}
             </div>
